@@ -1,0 +1,49 @@
+"""Django settings. Secrets and per-server values come from backend/.env."""
+
+import os
+from pathlib import Path
+
+from django.core.management.utils import get_random_secret_key
+from dotenv import load_dotenv
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / ".env", encoding="utf-8-sig")
+
+TOMTOM_API_KEY = os.environ.get("TOMTOM_API_KEY", "")
+
+# Django requires a secret key, but this app has no logins or sessions to sign,
+# so a new random one on every start is fine.
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY") or get_random_secret_key()
+DEBUG = os.environ.get("DJANGO_DEBUG", "false").lower() == "true"
+ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+
+INSTALLED_APPS = ["rest_framework", "routing"]
+MIDDLEWARE = [
+    "django.middleware.gzip.GZipMiddleware",
+    "django.middleware.security.SecurityMiddleware",
+    "django.middleware.common.CommonMiddleware",
+]
+ROOT_URLCONF = "config.urls"
+WSGI_APPLICATION = "config.wsgi.application"
+
+DATABASES = {}  # Nothing is stored permanently.
+MEMORY_CACHE = "django.core.cache.backends.locmem.LocMemCache"
+CACHES = {
+    # Place searches and forecasts: many small entries.
+    "default": {"BACKEND": MEMORY_CACHE, "OPTIONS": {"MAX_ENTRIES": 5000}},
+    # Routes: up to 40,000 points each, so only the latest trips are kept.
+    "routes": {"BACKEND": MEMORY_CACHE, "LOCATION": "routes", "OPTIONS": {"MAX_ENTRIES": 20}},
+}
+
+USE_TZ = True
+TIME_ZONE = "UTC"
+
+REST_FRAMEWORK = {
+    # The API is public, so Django's login system is not needed.
+    "DEFAULT_AUTHENTICATION_CLASSES": [],
+    "DEFAULT_PERMISSION_CLASSES": [],
+    "UNAUTHENTICATED_USER": None,
+    "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
+    "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
+    "EXCEPTION_HANDLER": "routing.errors.exception_handler",
+}
