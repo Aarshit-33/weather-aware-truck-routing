@@ -12,9 +12,9 @@ from django.core.exceptions import ImproperlyConfigured
 
 from routing.geo import simplify_line
 from routing.heatmap import build_heatmap
-from routing.json_output import heatmap_to_json, trip_to_json
+from routing.json_output import heatmap_to_json, main_route_to_json, trip_to_json
 from routing.open_meteo import OpenMeteoClient
-from routing.tomtom import Place, TomTomClient
+from routing.tomtom import FoundRoute, Place, TomTomClient
 from routing.trip_planner import Route, TripRequest, plan_trip
 from routing.weather_loader import WeatherLoader
 
@@ -45,6 +45,17 @@ def search_places(query: str) -> list[Place]:
     )
 
 
+def preview_trip(trip: TripRequest) -> dict:
+    """The main route without weather. Much faster than the full comparison."""
+    question = _route_question(trip)
+    route = caches["routes"].get_or_set(
+        _cache_key("main-route", repr(question)),
+        lambda: _to_route(tomtom_client().find_main_route(*question)),
+        ROUTES_CACHE_S,
+    )
+    return main_route_to_json(trip, route)
+
+
 def analyze_trip(trip: TripRequest) -> dict:
     """Plan a trip with the weather loaded so far, plus the next step of it."""
     return trip_to_json(trip, plan_trip(trip, _find_routes(trip), _weather_loader()))
@@ -60,15 +71,22 @@ def _weather_loader() -> WeatherLoader:
 
 
 def _find_routes(trip: TripRequest) -> list[Route]:
-    question = (trip.origin, trip.destination, trip.departure, trip.load_lb)
-
-    def find() -> list[Route]:
-        found = tomtom_client().find_routes(*question)
-        return [Route(points, simplify_line(points, LINE_TOLERANCE_DEG)) for points in found]
-
+    question = _route_question(trip)
     return caches["routes"].get_or_set(
-        _cache_key("routes", repr(question)), find, ROUTES_CACHE_S
+        _cache_key("routes", repr(question)),
+        lambda: [_to_route(found) for found in tomtom_client().find_routes(*question)],
+        ROUTES_CACHE_S,
     )
+
+
+def _route_question(trip: TripRequest) -> tuple:
+    """The parts of a trip that decide its routes."""
+    return trip.origin, trip.destination, trip.departure, trip.load_lb
+
+
+def _to_route(found: FoundRoute) -> Route:
+    line = simplify_line(found.points, LINE_TOLERANCE_DEG)
+    return Route(found.points, line, found.has_ferry)
 
 
 def _cache_key(kind: str, text: str) -> str:

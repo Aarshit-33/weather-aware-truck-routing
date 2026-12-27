@@ -184,3 +184,32 @@ def test_outside_failures_give_a_clear_error(post, tomtom, open_meteo, service, 
 
     assert response.status_code == status
     assert response.json() == {"detail": str(error)}
+
+
+def test_fewer_routes_are_explained(post, tomtom):
+    tomtom.route_count = 2
+    trip = post().json()
+
+    assert len(trip["routes"]) == 2
+    assert trip["warnings"] == ["Only 2 routes were found for this trip."]
+
+
+def test_main_route_comes_without_weather(post, tomtom, open_meteo):
+    departure = local_time(days=1)
+    response = post("/api/main-route/", departure=departure)
+    route = response.json()
+
+    assert response.status_code == 200
+    assert (route["name"], route["miles"], route["has_ferry"]) == ("Main route", 1000, True)
+    assert route["arrival"] == post(departure=departure).json()["routes"][0]["arrival"]
+    assert "average_risk" not in route  # Nothing may look safe before the weather is known.
+    post("/api/main-route/", departure=departure)
+    assert len(tomtom.main_calls) == 1
+
+
+def test_main_route_checks_its_input_and_reports_failures(post, tomtom):
+    assert post("/api/main-route/", load_lb=-1).status_code == 400
+    assert tomtom.main_calls == []
+
+    tomtom.error = NoRouteError("No truck route.")
+    assert post("/api/main-route/").status_code == 422

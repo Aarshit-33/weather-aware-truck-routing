@@ -16,3 +16,6 @@ dist/
 
 # Assessment brief
 Task/
+
+# Local Claude Code skills
+.claude/

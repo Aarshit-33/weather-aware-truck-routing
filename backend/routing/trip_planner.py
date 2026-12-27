@@ -9,7 +9,7 @@ from routing.open_meteo import HourlyForecast
 from routing.recommendation import Recommendation, RouteOption, recommend
 from routing.risk import RiskAssessment, Weather, assess_risk
 from routing.route_risk import RouteRisk, summarize_risk
-from routing.tomtom import EMPTY_TRUCK_LB, Place
+from routing.tomtom import EMPTY_TRUCK_LB, ROUTE_COUNT, Place
 from routing.weather_loader import LoadedWeather, WeatherLoader
 
 # US Interstate limit for truck, trailer and load together (23 CFR 658.17).
@@ -33,6 +33,7 @@ class TripRequest:
 class Route:
     points: list[RoutePoint]
     line: list[RoutePoint]  # The same road with fewer points, for drawing.
+    has_ferry: bool
 
 
 @dataclass(frozen=True)
@@ -82,7 +83,7 @@ def plan_trip(trip: TripRequest, routes: Sequence[Route], loader: WeatherLoader)
         reports.append(RouteReport(f"Route {letter}", route, checkpoint_reports, risk))
 
     options = [RouteOption(r.name, r.route.points[-1].drive_seconds, r.risk) for r in reports]
-    return TripPlan(reports, recommend(options), weather, _load_warnings(trip.load_lb))
+    return TripPlan(reports, recommend(options), weather, _warnings(trip, reports))
 
 
 def _arrival_weather(
@@ -112,5 +113,11 @@ def _route_risk(reports: Sequence[CheckpointReport]) -> RouteRisk:
     )
 
 
-def _load_warnings(load_lb: int) -> list[str]:
-    return [OVERWEIGHT_WARNING] if load_lb + EMPTY_TRUCK_LB > FEDERAL_GROSS_LIMIT_LB else []
+def _warnings(trip: TripRequest, routes: Sequence[RouteReport]) -> list[str]:
+    warnings = []
+    if trip.load_lb + EMPTY_TRUCK_LB > FEDERAL_GROSS_LIMIT_LB:
+        warnings.append(OVERWEIGHT_WARNING)
+    if len(routes) < ROUTE_COUNT:
+        found = "1 route was" if len(routes) == 1 else f"{len(routes)} routes were"
+        warnings.append(f"Only {found} found for this trip.")
+    return warnings

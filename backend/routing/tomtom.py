@@ -6,6 +6,7 @@ Everything TomTom-specific stays in this file. The rest of the app only sees
 
 import math
 from bisect import bisect_left
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from itertools import accumulate
@@ -19,23 +20,35 @@ from routing.geo import distance_miles
 from routing.http import session_with_retries
 
 BASE_URL = "https://api.tomtom.com"
-TIMEOUT_S = 30
+# TomTom stops by itself after about 30 seconds.
+TIMEOUT_S = 35
 COUNTRIES = "US,CA"
 
 ROUTE_COUNT = 3
 MAX_TRUCK_SPEED_MPH = 65
 EMPTY_TRUCK_LB = 35_000  # Typical tractor and empty trailer.
 
-# How far sideways a detour goes, as a share of the start-to-end distance.
-DETOUR_OFFSET = 0.15
+# Above this straight-line distance, TomTom runs out of time when asked for alternatives.
+LONG_TRIP_MILES = 3000
+
+# Where a detour may pass: how far along the direct line, and how far to its side,
+# both as a share of the start-to-end distance. The next is tried if there is no road.
+DETOURS = ((1 / 2, 0.15), (1 / 3, 0.075), (2 / 3, 0.075))
 
 METERS_PER_MILE = 1609.344
 KM_PER_MILE = 1.609344
 KG_PER_LB = 0.45359237
 
 
+TOO_SLOW = "The routing service took too long. This trip may be too long for it."
+
+
 class RoutingError(Exception):
     """TomTom could not answer. The message is safe to show to the user."""
+
+
+class TooSlowError(RoutingError):
+    """TomTom ran out of time, which happens on very long trips."""
 
 
 class NoRouteError(RoutingError):
@@ -47,6 +60,12 @@ class Place:
     name: str
     lat: float
     lon: float
+
+
+@dataclass(frozen=True)
+class FoundRoute:
+    points: list[RoutePoint]
+    has_ferry: bool
 
 
 class TomTomClient:
@@ -74,25 +93,61 @@ class TomTomClient:
             for result in data.get("results", [])
         ]
 
+    def find_main_route(
+        self, origin: Place, destination: Place, departure: datetime, load_lb: float
+    ) -> FoundRoute:
+        """Return only TomTom's preferred route, which is much faster than three."""
+        return self._request_routes([origin, destination], departure, load_lb)[0]
+
     def find_routes(
         self, origin: Place, destination: Place, departure: datetime, load_lb: float
-    ) -> list[list[RoutePoint]]:
+    ) -> list[FoundRoute]:
         """Return up to 3 truck routes, TomTom's preferred one first."""
-        routes = self._request_routes(
-            [origin, destination], departure, load_lb, alternatives=ROUTE_COUNT - 1
-        )
-        for via in _detour_places(routes[0]):
-            if len(routes) >= ROUTE_COUNT:
-                break
-            try:
-                routes += self._request_routes([origin, via, destination], departure, load_lb)
-            except RoutingError:
-                continue  # A detour is only a bonus, so keep the routes we have.
+        ends = [(place.lat, place.lon) for place in (origin, destination)]
+        if distance_miles(*ends) > LONG_TRIP_MILES:
+            return self._find_separately(origin, destination, departure, load_lb)
+        try:
+            routes = self._request_routes(
+                [origin, destination], departure, load_lb, alternatives=ROUTE_COUNT - 1
+            )
+        except TooSlowError:
+            return self._find_separately(origin, destination, departure, load_lb)
+
+        if len(routes) < ROUTE_COUNT:
+            routes += self._find_detours(origin, destination, departure, load_lb)
         return routes[:ROUTE_COUNT]
+
+    def _find_separately(
+        self, origin: Place, destination: Place, departure: datetime, load_lb: float
+    ) -> list[FoundRoute]:
+        """Ask for the main route and both detours at the same time."""
+        with ThreadPoolExecutor() as pool:
+            detours = pool.submit(self._find_detours, origin, destination, departure, load_lb)
+            main_route = self.find_main_route(origin, destination, departure, load_lb)
+            return [main_route, *detours.result()]
+
+    def _find_detours(
+        self, origin: Place, destination: Place, departure: datetime, load_lb: float
+    ) -> list[FoundRoute]:
+        """Up to two routes, one that passes on each side of the direct line."""
+
+        def find(side: int) -> list[FoundRoute]:
+            for along, sideways in DETOURS:
+                via = _detour_place(origin, destination, along, side * sideways)
+                try:
+                    return self._request_routes([origin, via, destination], departure, load_lb)
+                except NoRouteError:
+                    continue
+                except RoutingError:
+                    break
+            return []  # A detour is only a bonus, so one that fails is left out.
+
+        with ThreadPoolExecutor() as pool:
+            return [route for routes in pool.map(find, (1, -1)) for route in routes]
 
     def _request_routes(
         self, stops: Sequence[Place], departure: datetime, load_lb: float, alternatives: int = 0
-    ) -> list[list[RoutePoint]]:
+    ) -> list[FoundRoute]:
         # TomTom needs a time that is still ahead when the request reaches it.
         departure = max(departure, datetime.now(timezone.utc) + timedelta(minutes=1))
         locations = ":".join(f"{stop.lat:.6f},{stop.lon:.6f}" for stop in stops)
@@ -102,6 +157,7 @@ class TomTomClient:
                 "departAt": departure.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                 "maxAlternatives": alternatives,
                 "extendedRouteRepresentation": ["distance", "travelTime"],
+                "sectionType": "ferry",
                 "travelMode": "truck",
                 "vehicleCommercial": "true",
                 "vehicleMaxSpeed": round(MAX_TRUCK_SPEED_MPH * KM_PER_MILE),
@@ -117,10 +173,14 @@ class TomTomClient:
             response = self._session.get(
                 BASE_URL + path, params={**params, "key": self._api_key}, timeout=TIMEOUT_S
             )
+        # "from None" drops the original error, whose text contains the API key.
+        except requests.Timeout:
+            raise TooSlowError(TOO_SLOW) from None
         except requests.RequestException:
-            # "from None" drops the original error, whose text contains the API key.
             raise RoutingError("The routing service is not reachable. Try again.") from None
 
+        if response.status_code == 500 and "time limit" in response.text:
+            raise TooSlowError(TOO_SLOW)
         if response.status_code == 400 and path.startswith("/routing"):
             raise NoRouteError("No truck route was found between these places.")
         if response.status_code != 200:
@@ -128,7 +188,7 @@ class TomTomClient:
         return response.json()
 
 
-def parse_route(route: dict) -> list[RoutePoint]:
+def parse_route(route: dict) -> FoundRoute:
     """Turn one TomTom route into points that all have miles and driving time.
 
     TomTom gives every point a location but only some of them a distance and time
@@ -155,7 +215,9 @@ def parse_route(route: dict) -> list[RoutePoint]:
         meters = _between(before["distanceInMeters"], after["distanceInMeters"], share)
         seconds = _between(before["travelTimeInSeconds"], after["travelTimeInSeconds"], share)
         points.append(RoutePoint(lat, lon, meters / METERS_PER_MILE, seconds))
-    return points
+
+    has_ferry = any(section["sectionType"] == "FERRY" for section in route.get("sections", []))
+    return FoundRoute(points, has_ferry)
 
 
 def _between(start: float, end: float, share: float) -> float:
@@ -168,14 +230,14 @@ def _distance_so_far(locations: Sequence[tuple[float, float]]) -> list[float]:
     return list(accumulate(steps, initial=0.0))
 
 
-def _detour_places(route: Sequence[RoutePoint]) -> list[Place]:
-    """One place on each side of the middle of the route."""
-    start, middle, end = route[0], route[len(route) // 2], route[-1]
+def _detour_place(start: Place, end: Place, along: float, sideways: float) -> Place:
+    """A place beside the direct line. Positive `sideways` is to the left of the trip."""
     # A degree of longitude is shorter than a degree of latitude away from the equator.
-    shrink = math.cos(math.radians(middle.lat))
-    north = (end.lat - start.lat) * DETOUR_OFFSET
-    east = (end.lon - start.lon) * shrink * DETOUR_OFFSET
-    return [
-        Place("Detour", middle.lat + side * east, middle.lon - side * north / shrink)
-        for side in (1, -1)
-    ]
+    shrink = math.cos(math.radians((start.lat + end.lat) / 2))
+    north = end.lat - start.lat
+    east = (end.lon - start.lon) * shrink
+    return Place(
+        "Detour",
+        start.lat + along * north + sideways * east,
+        start.lon + (along * east - sideways * north) / shrink,
+    )

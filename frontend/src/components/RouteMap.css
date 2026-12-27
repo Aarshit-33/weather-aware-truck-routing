@@ -1,0 +1,6 @@
+/* MapLibre's own close button is too small to tap. */
+.maplibregl-popup-close-button {
+  width: 36px;
+  height: 36px;
+  font-size: 20px;
+}

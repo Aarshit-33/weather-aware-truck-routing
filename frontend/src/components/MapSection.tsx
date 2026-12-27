@@ -1,0 +1,57 @@
+import Box from '@mui/material/Box';
+import { useEffect, useState } from 'react';
+import type { HeatLayerName, Route } from '../api/types';
+import type { TripState } from '../hooks/useTrip';
+import { HeatLayer } from './HeatLayer';
+import { RouteMap } from './RouteMap';
+import { TimePanel } from './TimePanel';
+import { TruckMarkers } from './TruckMarkers';
+
+interface Props extends Pick<
+  TripState,
+  'request' | 'mainRoute' | 'trip' | 'heatmap' | 'heatmapProblem'
+> {
+  selected: Route | null;
+  onSelect: (routeName: string) => void;
+}
+
+/** The map and its time slider. The hour lives here, so that sliding redraws only the map. */
+export function MapSection(props: Props) {
+  const { request, mainRoute, trip, heatmap, heatmapProblem, selected, onSelect } = props;
+  const [hour, setHour] = useState(0);
+  const [layer, setLayer] = useState<HeatLayerName>('overall');
+
+  useEffect(() => setHour(0), [request]);
+
+  return (
+    <Box
+      component="section"
+      aria-label="Map"
+      sx={{ gridArea: 'map', position: 'relative', display: 'flex', flexDirection: 'column' }}
+    >
+      <Box sx={{ height: { xs: '50dvh', md: 'auto' }, flex: { md: 1 }, minHeight: 0 }}>
+        <RouteMap
+          request={request}
+          mainRoute={mainRoute}
+          trip={trip}
+          selected={selected}
+          onSelect={onSelect}
+        >
+          {heatmap && <HeatLayer heatmap={heatmap} layer={layer} hour={hour} />}
+          {trip && <TruckMarkers routes={trip.routes} selected={selected} hour={hour} />}
+        </RouteMap>
+      </Box>
+      {trip && (
+        <TimePanel
+          departure={trip.routes[0].checkpoints[0].eta}
+          hour={hour}
+          onHour={setHour}
+          layer={layer}
+          onLayer={setLayer}
+          heatmap={heatmap}
+          heatmapProblem={heatmapProblem}
+        />
+      )}
+    </Box>
+  );
+}

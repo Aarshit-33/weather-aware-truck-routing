@@ -18,6 +18,12 @@ def places(request: Request) -> Response:
 
 
 @api_view(["POST"])
+def main_route(request: Request) -> Response:
+    """The main route without weather, to show while the full comparison is loading."""
+    return Response(services.preview_trip(_read_trip(request)))
+
+
+@api_view(["POST"])
 def trips(request: Request) -> Response:
     """Compare 3 routes for a trip and recommend the safest one."""
     return Response(services.analyze_trip(_read_trip(request)))

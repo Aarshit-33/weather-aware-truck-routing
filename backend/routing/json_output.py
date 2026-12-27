@@ -1,6 +1,6 @@
 """Shapes results into the JSON that the frontend reads."""
 
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 
 from routing.checkpoints import SECONDS_PER_HOUR
 from routing.geo import local_timezone
@@ -9,6 +9,7 @@ from routing.risk import RiskLevel
 from routing.trip_planner import (
     ArrivalWeather,
     CheckpointReport,
+    Route,
     RouteReport,
     TripPlan,
     TripRequest,
@@ -27,7 +28,7 @@ def trip_to_json(trip: TripRequest, plan: TripPlan) -> dict:
             "reason": plan.recommendation.reason,
             "ranking": [route.name for route in plan.recommendation.ranking],
         },
-        "routes": [_route(report) for report in plan.routes],
+        "routes": [_route(report, trip.departure) for report in plan.routes],
     }
 
 
@@ -61,26 +62,38 @@ def _progress(weather: LoadedWeather) -> dict:
     }
 
 
-def _route(report: RouteReport) -> dict:
-    end = report.route.points[-1]
-    checkpoints = [_checkpoint(each) for each in report.checkpoints]
+def main_route_to_json(trip: TripRequest, route: Route) -> dict:
+    """A route before its weather is known, to show something as early as possible."""
+    return _road("Main route", route, trip.departure)
+
+
+def _route(report: RouteReport, departure: datetime) -> dict:
     return {
-        "name": report.name,
-        "miles": round(end.miles, 1),
-        "drive_seconds": round(end.drive_seconds),
-        "average_speed_mph": _rounded(_average_speed(end.miles, end.drive_seconds), 1),
-        "arrival": checkpoints[-1]["eta"],
+        **_road(report.name, report.route, departure),
         "average_risk": _rounded(report.risk.average, 2),
         "miles_by_level": {
             **{_level(level): round(m, 1) for level, m in report.risk.miles_by_level.items()},
             "unknown": round(report.risk.unknown_miles, 1),
         },
+        "checkpoints": [_checkpoint(each) for each in report.checkpoints],
+    }
+
+
+def _road(name: str, route: Route, departure: datetime) -> dict:
+    end = route.points[-1]
+    arrival = departure.astimezone(timezone.utc) + timedelta(seconds=end.drive_seconds)
+    return {
+        "name": name,
+        "miles": round(end.miles, 1),
+        "drive_seconds": round(end.drive_seconds),
+        "average_speed_mph": _rounded(_average_speed(end.miles, end.drive_seconds), 1),
+        "arrival": _local_time(arrival, end.lat, end.lon),
+        "has_ferry": route.has_ferry,
         # Miles and driving seconds let the map color stretches and place the truck.
         "line": [
             [round(p.lon, 5), round(p.lat, 5), round(p.miles, 2), round(p.drive_seconds)]
-            for p in report.route.line
+            for p in route.line
         ],
-        "checkpoints": checkpoints,
     }
 
 

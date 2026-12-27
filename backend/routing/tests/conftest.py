@@ -9,6 +9,7 @@ from django.core.cache import cache, caches
 from routing import services
 from routing.checkpoints import RoutePoint
 from routing.open_meteo import FetchResult, HourlyForecast
+from routing.tomtom import FoundRoute
 
 CHICAGO_ZONE = ZoneInfo("America/Chicago")
 CHICAGO = {"name": "Chicago, IL", "lat": 41.88, "lon": -87.63}
@@ -27,13 +28,22 @@ def straight_route(hours, bend):
 class FakeTomTom:
     def __init__(self):
         self.calls = []
+        self.main_calls = []
+        self.route_count = 3
         self.error = None
 
     def find_routes(self, *args):
         self.calls.append(args)
         if self.error:
             raise self.error
-        return [straight_route(15, bend=0), straight_route(17, bend=1), straight_route(18, bend=-1)]
+        found = [straight_route(15, bend=0), straight_route(17, bend=1), straight_route(18, bend=-1)]
+        return [FoundRoute(points, has_ferry=False) for points in found[: self.route_count]]
+
+    def find_main_route(self, *args):
+        self.main_calls.append(args)
+        if self.error:
+            raise self.error
+        return FoundRoute(straight_route(15, bend=0), has_ferry=True)
 
 
 class FakeOpenMeteo:
