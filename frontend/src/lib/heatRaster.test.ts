@@ -21,7 +21,7 @@ function colorAt(map: Heatmap, lon: number, hour = 0) {
   const [west, east] = [raster.corners[0][0], raster.corners[1][0]];
   const x = Math.min(Math.floor(((lon - west) / (east - west)) * raster.width), raster.width - 1);
   const slot = (Math.floor(raster.height / 2) * raster.width + x) * 4;
-  return [...pixels.slice(slot, slot + 4)];
+  return Array.from(pixels.slice(slot, slot + 4));
 }
 
 function expectColor(actual: number[], hex: string) {

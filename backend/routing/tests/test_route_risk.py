@@ -35,5 +35,5 @@ def test_average_is_none_when_all_weather_is_missing():
 
 
 def test_each_checkpoint_needs_a_level():
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="needs a risk level"):
         summarize_risk([0, 50], [LOW])

@@ -48,20 +48,30 @@ export function RouteMap({ request, mainRoute, trip, selected, onSelect, childre
   const [open, setOpen] = useState<{ route: string; index: number } | null>(null);
 
   // More weather can arrive several times. Only a new search should move the map.
-  const roads: Road[] = trip?.routes ?? (mainRoute ? [mainRoute] : []);
+  const roads: Road[] = useMemo(
+    () => trip?.routes ?? (mainRoute ? [mainRoute] : []),
+    [trip, mainRoute],
+  );
   const latestRoads = useRef(roads);
-  latestRoads.current = roads;
+  useEffect(() => {
+    latestRoads.current = roads;
+  }, [roads]);
   useEffect(() => {
     if (!isReady || !request) return;
     const ends = [request.origin, request.destination].map(toLinePoint);
     fit(map.current, boundsOf([ends, ...latestRoads.current.map((road) => road.line)]));
   }, [isReady, request, roads.length]);
 
-  useEffect(() => setOpen(null), [request, selected?.name]);
+  // A popup belongs to one route of one search, so it closes when either changes.
+  const [shown, setShown] = useState({ request, routeName: selected?.name });
+  if (shown.request !== request || shown.routeName !== selected?.name) {
+    setShown({ request, routeName: selected?.name });
+    setOpen(null);
+  }
 
   const otherRoutes = useMemo(
     () => lines(roads.filter((road) => road !== selected)),
-    [trip, mainRoute, selected],
+    [roads, selected],
   );
   const selectedStretches = useMemo(() => stretches(selected), [selected]);
   const checkpoints = useMemo(() => checkpointDots(selected), [selected]);

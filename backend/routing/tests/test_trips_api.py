@@ -27,7 +27,12 @@ def test_full_trip(post):
 
     route = trip["routes"][0]
     assert route["miles_by_level"] == {
-        "low": 950, "moderate": 0, "high": 0, "severe": 50, "no_travel": 0, "unknown": 0,
+        "low": 950,
+        "moderate": 0,
+        "high": 0,
+        "severe": 50,
+        "no_travel": 0,
+        "unknown": 0,
     }
     assert route["average_risk"] == 0.15
     assert route["average_speed_mph"] == 66.7
@@ -76,7 +81,9 @@ def test_arrival_is_local_time_at_the_destination(post):
     assert drive == timedelta(hours=15)
 
 
-@pytest.mark.parametrize("load_lb, warned", [(0, False), (45_000, False), (45_001, True), (80_000, True)])
+@pytest.mark.parametrize(
+    "load_lb, warned", [(0, False), (45_000, False), (45_001, True), (80_000, True)]
+)
 def test_overweight_warning(post, load_lb, warned):
     response = post(load_lb=load_lb)
 
@@ -131,7 +138,9 @@ def test_routes_and_forecasts_are_reused(post, tomtom, open_meteo):
     assert (len(tomtom.calls), len(open_meteo.places)) == (2, places)
 
 
-def test_long_trip_starts_with_an_early_result_and_ends_exact(post, tomtom, open_meteo, monkeypatch):
+def test_long_trip_starts_with_an_early_result_and_ends_exact(
+    post, tomtom, open_meteo, monkeypatch
+):
     departure = local_time(days=1)
     exact = post(departure=departure).json()
 
@@ -147,7 +156,8 @@ def test_long_trip_starts_with_an_early_result_and_ends_exact(post, tomtom, open
     for route in early["routes"]:
         risks = [checkpoint["risk"] for checkpoint in route["checkpoints"]]
         assert "loading" in risks  # Never shown as Low.
-        assert risks[0] != "loading" and risks[-1] != "loading"
+        assert risks[0] != "loading"
+        assert risks[-1] != "loading"
         assert sum(route["miles_by_level"].values()) == pytest.approx(1000)
         assert route["miles_by_level"]["unknown"] == 0
 

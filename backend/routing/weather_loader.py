@@ -5,9 +5,9 @@ Each load gets a limited number of new places, spread evenly along the routes.
 Loading the same trip again continues with the places that are still missing.
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
-from typing import Sequence
 
 from django.core.cache import BaseCache
 

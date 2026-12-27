@@ -6,9 +6,9 @@ For trips over 48 hours, the slider goes on until the last truck arrives.
 """
 
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from typing import Sequence
 
 from routing.checkpoints import SECONDS_PER_HOUR, build_checkpoints
 from routing.geo import distance_miles
@@ -79,9 +79,7 @@ def build_grid(road: Sequence[Location]) -> Grid:
         lat_tenths += 1
 
 
-def _cells_near_road(
-    road: Sequence[Location], lat_tenths: int, lon_tenths: int
-) -> list[Location]:
+def _cells_near_road(road: Sequence[Location], lat_tenths: int, lon_tenths: int) -> list[Location]:
     # Big cells need a wider band, or the road could pass between two centers.
     reach = max(BAND_MILES, 0.75 * lat_tenths / 10 * MILES_PER_LAT_DEG)
     cells: set[Location] = set()

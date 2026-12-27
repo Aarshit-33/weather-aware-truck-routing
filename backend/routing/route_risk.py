@@ -1,7 +1,7 @@
 """Turns the risk at each checkpoint into miles per risk level for a whole route."""
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Sequence
 
 from routing.risk import RiskLevel
 
@@ -18,9 +18,9 @@ def summarize_risk(miles: Sequence[float], levels: Sequence[RiskLevel | None]) -
     if len(miles) != len(levels):
         raise ValueError("Every checkpoint needs a risk level.")
 
-    miles_by_level = {level: 0.0 for level in RiskLevel}
+    miles_by_level = dict.fromkeys(RiskLevel, 0.0)
     unknown_miles = 0.0
-    for covered, level in zip(_miles_covered(miles), levels):
+    for covered, level in zip(_miles_covered(miles), levels, strict=True):
         if level is None:
             unknown_miles += covered
         else:
@@ -32,9 +32,7 @@ def summarize_risk(miles: Sequence[float], levels: Sequence[RiskLevel | None]) -
 def _miles_covered(miles: Sequence[float]) -> list[float]:
     """Each checkpoint covers half the distance to its neighbor on each side."""
     last = len(miles) - 1
-    return [
-        (miles[min(i + 1, last)] - miles[max(i - 1, 0)]) / 2 for i in range(len(miles))
-    ]
+    return [(miles[min(i + 1, last)] - miles[max(i - 1, 0)]) / 2 for i in range(len(miles))]
 
 
 def _average(miles_by_level: dict[RiskLevel, float]) -> float | None:

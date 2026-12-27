@@ -6,7 +6,7 @@ from routing.route_risk import RouteRisk
 
 
 def option(name, minutes=600, no_travel=0, severe=0, high=0, average=0.5, unknown=0):
-    miles = {level: 0.0 for level in RiskLevel}
+    miles = dict.fromkeys(RiskLevel, 0.0)
     miles[RiskLevel.NO_TRAVEL] = no_travel
     miles[RiskLevel.SEVERE] = severe
     miles[RiskLevel.HIGH] = high
@@ -53,7 +53,11 @@ def test_agreed_example():
             option("Y"),
             "Lower average risk than Y (0.4 instead of 0.5), 1h 40m longer.",
         ),
-        (option("X", minutes=588), option("Y"), "About the same weather risk as Y, 12 min shorter."),
+        (
+            option("X", minutes=588),
+            option("Y"),
+            "About the same weather risk as Y, 12 min shorter.",
+        ),
         (
             option("X"),
             option("Y"),
@@ -115,7 +119,9 @@ def test_nothing_is_recommended_when_every_route_is_blocked():
 
 
 def test_nothing_is_recommended_without_any_weather():
-    result = recommend([option("X", average=None, unknown=100), option("Y", average=None, unknown=90)])
+    result = recommend(
+        [option("X", average=None, unknown=100), option("Y", average=None, unknown=90)]
+    )
 
     assert result.recommended is None
     assert result.reason == NO_WEATHER
@@ -128,5 +134,5 @@ def test_single_route():
 
 
 def test_no_routes_is_an_error():
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="At least one route"):
         recommend([])

@@ -1,13 +1,7 @@
 /** The JSON sent to and received from the Django API. */
 
 export type RiskLevel =
-  | 'low'
-  | 'moderate'
-  | 'high'
-  | 'severe'
-  | 'no_travel'
-  | 'unknown'
-  | 'loading';
+  'low' | 'moderate' | 'high' | 'severe' | 'no_travel' | 'unknown' | 'loading';
 
 /** Levels that a stretch of road can be counted under. */
 export type CountedLevel = Exclude<RiskLevel, 'loading'>;

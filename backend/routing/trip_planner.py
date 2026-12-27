@@ -1,8 +1,8 @@
 """Runs the whole trip analysis: checkpoints, weather, risk, recommendation."""
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Sequence
 
 from routing.checkpoints import Checkpoint, RoutePoint, build_checkpoints
 from routing.open_meteo import HourlyForecast
@@ -15,8 +15,7 @@ from routing.weather_loader import LoadedWeather, WeatherLoader
 # US Interstate limit for truck, trailer and load together (23 CFR 658.17).
 FEDERAL_GROSS_LIMIT_LB = 80_000
 OVERWEIGHT_WARNING = (
-    "This load probably puts the truck over the 80,000 lb federal limit. "
-    "A permit may be required."
+    "This load probably puts the truck over the 80,000 lb federal limit. A permit may be required."
 )
 
 
@@ -74,7 +73,8 @@ def plan_trip(trip: TripRequest, routes: Sequence[Route], loader: WeatherLoader)
     forecasts = iter(weather.forecasts)  # Same order as the checkpoints.
 
     reports = []
-    for letter, route, route_checkpoints in zip("ABC", routes, checkpoints):
+    # Not strict: there can be fewer than three routes.
+    for letter, route, route_checkpoints in zip("ABC", routes, checkpoints, strict=False):
         checkpoint_reports = [
             CheckpointReport(c, _arrival_weather(c, next(forecasts), trip.load_lb))
             for c in route_checkpoints

@@ -8,7 +8,11 @@ const places = Array.from({ length: 150 }, (_, i): [number, number] => [40 + i /
 const params = { start_hour: '2026-12-28T00:00', wind_speed_unit: 'mph' };
 const HOURS_TO_WAIT = 50_000;
 
-const refused = { loaded_places: 0, next_load_in_seconds: HOURS_TO_WAIT, wanted: { places, params } };
+const refused = {
+  loaded_places: 0,
+  next_load_in_seconds: HOURS_TO_WAIT,
+  wanted: { places, params },
+};
 const complete = { loaded_places: 150, next_load_in_seconds: null, wanted: null };
 
 const fetchMock = vi.fn<typeof fetch>();

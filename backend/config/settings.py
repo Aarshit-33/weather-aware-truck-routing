@@ -39,7 +39,7 @@ MIDDLEWARE = [
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
 
-DATABASES = {}  # Nothing is stored permanently.
+DATABASES: dict[str, dict] = {}  # Nothing is stored permanently.
 MEMORY_CACHE = "django.core.cache.backends.locmem.LocMemCache"
 CACHES = {
     # Place searches and forecasts: many small entries.

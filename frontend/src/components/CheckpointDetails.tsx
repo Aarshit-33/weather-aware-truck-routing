@@ -34,8 +34,18 @@ export function CheckpointDetails({ checkpoint }: { checkpoint: Checkpoint }) {
             }}
           >
             <Reading name="Wind" value={weather.wind.mph} unit="mph" risk={weather.wind.risk} />
-            <Reading name="Rain" value={weather.rain.in_per_hr} unit="in/hr" risk={weather.rain.risk} />
-            <Reading name="Snow" value={weather.snow.in_per_hr} unit="in/hr" risk={weather.snow.risk} />
+            <Reading
+              name="Rain"
+              value={weather.rain.in_per_hr}
+              unit="in/hr"
+              risk={weather.rain.risk}
+            />
+            <Reading
+              name="Snow"
+              value={weather.snow.in_per_hr}
+              unit="in/hr"
+              risk={weather.snow.risk}
+            />
           </Box>
           {weather.multiple_hazards && (
             <Typography variant="body2" sx={{ fontWeight: 700, mb: 0.5 }}>

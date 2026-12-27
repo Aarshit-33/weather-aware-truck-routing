@@ -4,10 +4,10 @@ Everything Open-Meteo-specific stays in this file. The rest of the app only sees
 `HourlyForecast`.
 """
 
+from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
-from typing import Sequence
 
 import requests
 
@@ -30,7 +30,7 @@ class WeatherError(Exception):
     """Open-Meteo could not answer. The message is safe to show to the user."""
 
 
-class _Busy(Exception):
+class _BusyError(Exception):
     """The free limit is used up for now."""
 
     def __init__(self, wait_seconds: int):
@@ -84,10 +84,10 @@ class OpenMeteoClient:
         waits = []
         with ThreadPoolExecutor(PARALLEL_REQUESTS) as pool:
             replies = [pool.submit(self._get_batch, batch, start, end) for batch in batches]
-            for batch, reply in zip(batches, replies):
+            for batch, reply in zip(batches, replies, strict=True):
                 try:
-                    forecasts.update(zip(batch, reply.result()))
-                except _Busy as busy:
+                    forecasts.update(zip(batch, reply.result(), strict=True))
+                except _BusyError as busy:
                     waits.append(busy.wait_seconds)
         return FetchResult(forecasts, max(waits, default=None))
 
@@ -104,7 +104,7 @@ class OpenMeteoClient:
         except requests.RequestException:
             raise WeatherError("The weather service is not reachable. Try again.") from None
         if response.status_code == TOO_MANY_REQUESTS:
-            raise _Busy(_wait_seconds(response))
+            raise _BusyError(_wait_seconds(response))
         if response.status_code != 200:
             raise WeatherError(f"The weather service failed (error {response.status_code}).")
 
@@ -148,7 +148,7 @@ def parse_forecast(hourly: dict, first_hour: datetime) -> HourlyForecast:
         first_hour=first_hour,
         wind_mph=hourly["wind_speed_10m"],
         gusts_mph=hourly["wind_gusts_10m"],
-        rain_in=[_total(*pair) for pair in zip(hourly["rain"], hourly["showers"])],
+        rain_in=[_total(*pair) for pair in zip(hourly["rain"], hourly["showers"], strict=True)],
         snow_in=hourly["snowfall"],
     )
 

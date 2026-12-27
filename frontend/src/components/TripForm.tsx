@@ -38,6 +38,7 @@ export function TripForm({ onSubmit, isLoading, serverErrors, isBar }: Props) {
   // A server error is about the values that were sent, so it goes away after an edit.
   const [editedSinceSubmit, setEditedSinceSubmit] = useState<ReadonlySet<string>>(new Set());
   const inputs = useRef<Partial<Record<FormField, HTMLInputElement | null>>>({});
+  // oxlint-disable-next-line react/purity -- Whether a departure has passed depends on the time.
   const now = new Date();
   const errors = validateForm(form, now);
   const departureRange = departureLimits(form.origin, now);

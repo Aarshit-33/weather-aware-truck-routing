@@ -29,7 +29,10 @@ def test_local_timezone(lat, lon, zone):
 
 
 def test_points_on_a_straight_line_are_dropped():
-    assert shape(simplify_line(line((0, 0), (1, 0.0001), (2, 0), (3, 0)), 0.001)) == [(0, 0), (3, 0)]
+    assert shape(simplify_line(line((0, 0), (1, 0.0001), (2, 0), (3, 0)), 0.001)) == [
+        (0, 0),
+        (3, 0),
+    ]
 
 
 def test_corners_are_kept_in_order():

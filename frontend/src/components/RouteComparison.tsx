@@ -26,7 +26,12 @@ export function RouteComparison({ trip, selected, onSelect }: Props) {
           borderCollapse: 'collapse',
           fontSize: '0.875rem',
           fontVariantNumeric: 'tabular-nums',
-          '& th, & td': { p: '9px 6px', borderBottom: 1, borderColor: 'divider', textAlign: 'right' },
+          '& th, & td': {
+            p: '9px 6px',
+            borderBottom: 1,
+            borderColor: 'divider',
+            textAlign: 'right',
+          },
           '& tbody th': { pl: 0, textAlign: 'left', fontWeight: 400, color: 'text.secondary' },
           '& tbody tr:last-child > *': { borderBottom: 0 },
           '& .selected': { bgcolor: '#e3eef0', fontWeight: 700 },
@@ -139,10 +144,7 @@ function rowsFor(routes: Route[]): Row[] {
     ['Average risk', ({ average_risk }) => average_risk?.toFixed(1) ?? '-'],
     ['Time', ({ drive_seconds }) => formatDuration(drive_seconds)],
     ['Distance', (route) => formatMiles(route.miles)],
-    [
-      'Avg speed',
-      ({ average_speed_mph: mph }) => (mph === null ? '-' : `${Math.round(mph)} mph`),
-    ],
+    ['Avg speed', ({ average_speed_mph: mph }) => (mph === null ? '-' : `${Math.round(mph)} mph`)],
     [`Arrives (${routes[0].arrival.zone})`, ({ arrival }) => formatShortTime(arrival)],
   ];
   // Missing weather is rare, but must not go unnoticed.

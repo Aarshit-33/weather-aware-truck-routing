@@ -1,10 +1,9 @@
 """Small geography helpers."""
 
 import math
-from datetime import tzinfo
+from collections.abc import Sequence
 from functools import lru_cache
 from importlib.resources import files
-from typing import Sequence
 from zoneinfo import ZoneInfo
 
 import numpy as np
@@ -37,13 +36,13 @@ def miles_along(lats: np.ndarray, lons: np.ndarray) -> np.ndarray:
 
 
 @lru_cache(maxsize=10_000)  # Places near a border take long, and trips are asked for repeatedly.
-def local_timezone(lat: float, lon: float) -> tzinfo:
+def local_timezone(lat: float, lon: float) -> ZoneInfo:
     return ZoneInfo(timezone_at(lat=lat, lng=lon) or "UTC")
 
 
 def country_code(lat: float, lon: float) -> str | None:
     """The country of a place, such as "US", or None at sea."""
-    return _zone_countries().get(timezone_at(lat=lat, lng=lon))
+    return _zone_countries().get(timezone_at(lat=lat, lng=lon) or "")
 
 
 @lru_cache

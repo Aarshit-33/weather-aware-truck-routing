@@ -5,10 +5,10 @@ Everything TomTom-specific stays in this file. The rest of the app only sees
 """
 
 import math
+from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
-from typing import Sequence
 from urllib.parse import quote
 
 import numpy as np
@@ -225,7 +225,8 @@ def parse_route(route: dict) -> FoundRoute:
 
     miles = estimate(meters / METERS_PER_MILE)
     points = [
-        RoutePoint(lat, lon, *rest) for (lat, lon), *rest in zip(locations, miles, estimate(seconds))
+        RoutePoint(lat, lon, *rest)
+        for (lat, lon), *rest in zip(locations, miles, estimate(seconds), strict=True)
     ]
     has_ferry = any(section["sectionType"] == "FERRY" for section in route.get("sections", []))
     return FoundRoute(points, has_ferry)

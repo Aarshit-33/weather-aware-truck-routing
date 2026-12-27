@@ -32,7 +32,5 @@ def test_places_outside_the_us_and_canada_are_rejected(post, tomtom, field, plac
     response = post(**{field: place})
 
     assert response.status_code == 400
-    assert response.json() == {
-        field: {"non_field_errors": ["Choose a place in the US or Canada."]}
-    }
+    assert response.json() == {field: {"non_field_errors": ["Choose a place in the US or Canada."]}}
     assert tomtom.calls == []

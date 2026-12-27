@@ -28,7 +28,12 @@ def test_etas_follow_the_speed_of_each_stretch():
     checkpoints = build_checkpoints(CITY_THEN_HIGHWAY, 25, DEPARTURE)
 
     assert [c.eta.strftime("%H:%M") for c in checkpoints] == [
-        "08:00", "08:40", "09:05", "09:30", "09:55", "10:10",
+        "08:00",
+        "08:40",
+        "09:05",
+        "09:30",
+        "09:55",
+        "10:10",
     ]
     assert checkpoints[0].speed_from_previous_mph is None
     assert checkpoints[1].speed_from_previous_mph == pytest.approx(37.5)

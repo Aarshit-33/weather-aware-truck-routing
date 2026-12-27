@@ -63,14 +63,15 @@ npm run dev
 
 Then open http://localhost:5173.
 
-### Tests
+### Tests and code style
 
 ```
-cd backend && python -m pytest
-cd frontend && npm test
+cd backend && python -m pytest && ruff check . && ruff format --check .
+cd frontend && npm test && npm run lint
 ```
 
-They use made-up answers from the outside services, so they need no key and no internet.
+The tests use made-up answers from the outside services, so they need no key and no internet.
+GitHub runs all of this on every push.
 
 ## Good to know
 

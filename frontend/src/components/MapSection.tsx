@@ -1,5 +1,5 @@
 import Box from '@mui/material/Box';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { HeatLayerName, Route } from '../api/types';
 import type { TripState } from '../hooks/useTrip';
 import { HeatLayer } from './HeatLayer';
@@ -18,10 +18,10 @@ interface Props extends Pick<
 /** The map and its time slider. The hour lives here, so that sliding redraws only the map. */
 export function MapSection(props: Props) {
   const { request, mainRoute, trip, heatmap, heatmapProblem, selected, onSelect } = props;
-  const [hour, setHour] = useState(0);
+  // Remembers its search, so that a new one starts again at the departure.
+  const [picked, setPicked] = useState({ request, hour: 0 });
+  const hour = picked.request === request ? picked.hour : 0;
   const [layer, setLayer] = useState<HeatLayerName>('overall');
-
-  useEffect(() => setHour(0), [request]);
 
   return (
     <Box
@@ -54,7 +54,7 @@ export function MapSection(props: Props) {
           departure={trip.routes[0].checkpoints[0].eta}
           lastHour={trip.slider_hours}
           hour={hour}
-          onHour={setHour}
+          onHour={(newHour) => setPicked({ request, hour: newHour })}
           layer={layer}
           onLayer={setLayer}
           heatmap={heatmap}

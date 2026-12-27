@@ -10,7 +10,9 @@ SERIES = ("wind_speed_10m", "wind_gusts_10m", "rain", "showers", "snowfall")
 
 
 def calm(hours=121, **changes):
-    return {name: [5] * hours if name.startswith("wind") else [0] * hours for name in SERIES} | changes
+    return {
+        name: [5] * hours if name.startswith("wind") else [0] * hours for name in SERIES
+    } | changes
 
 
 @pytest.fixture

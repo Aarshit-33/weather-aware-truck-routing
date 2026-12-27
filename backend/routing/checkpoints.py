@@ -5,9 +5,9 @@ Driving is assumed to be nonstop.
 """
 
 from bisect import bisect_left
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
-from typing import Sequence
 
 ALLOWED_INTERVALS_MILES = (10, 25, 50)
 
@@ -80,7 +80,7 @@ def _checkpoint_miles(total_miles: float, interval_miles: int) -> list[float]:
     while mile < total_miles - MIN_LAST_GAP_MILES:
         miles.append(float(mile))
         mile += interval_miles
-    return miles + [total_miles]
+    return [*miles, total_miles]
 
 
 def _point_at(points: Sequence[RoutePoint], mile: float) -> RoutePoint:

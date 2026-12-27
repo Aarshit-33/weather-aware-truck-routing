@@ -3,7 +3,14 @@ from datetime import datetime, timedelta, timezone
 import pytest
 import requests
 
-from routing.tomtom import NoRouteError, Place, RoutingError, TomTomClient, TooSlowError, parse_route
+from routing.tomtom import (
+    NoRouteError,
+    Place,
+    RoutingError,
+    TomTomClient,
+    TooSlowError,
+    parse_route,
+)
 
 CHICAGO = Place("Chicago, IL", 41.88, -87.63)
 DENVER = Place("Denver, CO", 39.74, -104.99)
@@ -89,7 +96,12 @@ def test_route_with_two_legs_and_a_repeated_point():
     points = [{"latitude": 40.0, "longitude": lon} for lon in (-90.0, -89.9, -89.8)]
     route = {
         "legs": [{"points": points[:2]}, {"points": points[1:]}],
-        "progress": [progress(0, 0, 0), progress(1, 5, 300), progress(2, 5, 300), progress(3, 10, 600)],
+        "progress": [
+            progress(0, 0, 0),
+            progress(1, 5, 300),
+            progress(2, 5, 300),
+            progress(3, 10, 600),
+        ],
     }
 
     assert [p.miles for p in parse_route(route).points] == pytest.approx([0, 5, 5, 10])
@@ -154,7 +166,10 @@ def test_very_long_trip_asks_for_three_separate_routes():
 
 @pytest.mark.parametrize(
     "too_slow",
-    [requests.ReadTimeout(), FakeResponse({"message": "exceeded the internal compute time limit"}, 500)],
+    [
+        requests.ReadTimeout(),
+        FakeResponse({"message": "exceeded the internal compute time limit"}, 500),
+    ],
 )
 def test_too_slow_for_alternatives_still_finds_separate_routes(too_slow):
     tomtom, _ = client(too_slow, routes_reply(1), routes_reply(1), routes_reply(1))
@@ -214,7 +229,8 @@ def test_detour_moves_closer_when_there_is_no_road():
 
     assert len(routes) == 3
     north = [lat for lat in session.detours if lat > 41]
-    assert len(north) == 2 and north[1] < north[0]
+    assert len(north) == 2
+    assert north[1] < north[0]
 
 
 @pytest.mark.parametrize("reply", [FakeResponse({}, 400), FakeResponse({"routes": []})])

@@ -56,11 +56,14 @@ it('stops asking after a new search replaces this one', async () => {
   fetchMock.mockResolvedValue(tripReply(5));
   const controller = new AbortController();
   const done = loadTrip(controller.signal, () => {});
-  const failed = expect(done).rejects.toBeDefined();
+  const outcome = done.then(
+    () => 'finished',
+    () => 'stopped',
+  );
 
   await vi.advanceTimersByTimeAsync(1_000);
   controller.abort();
-  await failed;
+  expect(await outcome).toBe('stopped');
   await vi.advanceTimersByTimeAsync(60_000);
   expect(fetchMock).toHaveBeenCalledTimes(1);
 });
@@ -72,7 +75,10 @@ it('turns Django field errors into one message per field', async () => {
 
   const error = await planTrip(REQUEST, signal).catch((e) => e);
   expect(error).toBeInstanceOf(ApiError);
-  expect(error.fields).toEqual({ departure: 'Departure cannot be in the past.', origin: 'Too big.' });
+  expect(error.fields).toEqual({
+    departure: 'Departure cannot be in the past.',
+    origin: 'Too big.',
+  });
 });
 
 it('shows the reason when there is no route', async () => {

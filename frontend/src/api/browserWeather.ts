@@ -67,5 +67,5 @@ async function fetchForecasts(
 
   const answer: { hourly: Hourly } | { hourly: Hourly }[] = await response.json();
   // Django already knows the hours, so leaving them out makes the upload smaller.
-  return [answer].flat().map(({ hourly: { time: _, ...series } }) => series);
+  return [answer].flat().map(({ hourly: { time, ...series } }) => series);
 }

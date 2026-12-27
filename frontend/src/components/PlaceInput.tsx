@@ -59,7 +59,10 @@ export function PlaceInput(props: Props) {
           variant={variant}
           slotProps={{
             ...params.slotProps,
-            inputLabel: { ...params.slotProps.inputLabel, shrink: variant === 'filled' || undefined },
+            inputLabel: {
+              ...params.slotProps.inputLabel,
+              shrink: variant === 'filled' || undefined,
+            },
             input: {
               ...params.slotProps.input,
               endAdornment: (

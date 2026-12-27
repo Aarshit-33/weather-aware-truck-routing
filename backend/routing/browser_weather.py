@@ -8,6 +8,7 @@ are therefore kept under a random id of this visitor and never used for anyone e
 """
 
 from datetime import datetime, timedelta, timezone
+from typing import Any
 
 import numpy as np
 from rest_framework import serializers
@@ -47,7 +48,7 @@ class BrowserWeatherSerializer(serializers.Serializer):
         try:
             values = np.array(places, dtype=float)
         except (TypeError, ValueError):
-            raise serializers.ValidationError("A list of positions is required.")
+            raise serializers.ValidationError("A list of positions is required.") from None
         # Written this way, "not a number" is rejected as well.
         if values.shape != (len(places), 2) or not (np.abs(values) <= (90, 180)).all():
             raise serializers.ValidationError("A list of positions is required.")
@@ -62,19 +63,19 @@ class BrowserWeatherSerializer(serializers.Serializer):
         data = self.validated_data
         return {
             place: parse_forecast(hourly, data["start_hour"])
-            for place, hourly in zip(data["places"], data["hourly"])
+            for place, hourly in zip(data["places"], data["hourly"], strict=True)
         }
 
     def validate_hourly(self, hourly: list) -> list[dict]:
         return [_checked(each) for each in hourly]
 
 
-def _checked(hourly: object) -> dict:
+def _checked(hourly: Any) -> dict:
     """The five series of one place, if all of them are lists of possible numbers."""
     try:
         values = np.array([hourly[name] for name in HIGHEST_VALUES], dtype=float)
     except (KeyError, TypeError, ValueError):
-        raise serializers.ValidationError("Every forecast needs five lists of numbers.")
+        raise serializers.ValidationError("Every forecast needs five lists of numbers.") from None
     if values.ndim != 2 or not 1 <= values.shape[1] <= MAX_HOURS:
         raise serializers.ValidationError("Every forecast needs five lists of numbers.")
 
@@ -84,4 +85,4 @@ def _checked(hourly: object) -> dict:
         raise serializers.ValidationError("A forecast has a value that is not possible.")
 
     cleaned = np.where(is_missing, None, values.astype(object)).tolist()
-    return dict(zip(HIGHEST_VALUES, cleaned))
+    return dict(zip(HIGHEST_VALUES, cleaned, strict=True))

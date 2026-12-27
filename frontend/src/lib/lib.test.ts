@@ -80,7 +80,11 @@ describe('format', () => {
   });
 
   it('shows the clock at the place, not at the user', () => {
-    const time = { utc: '2026-12-29T05:46:29+00:00', local: '2026-12-28T22:46:29-07:00', zone: 'MST' };
+    const time = {
+      utc: '2026-12-29T05:46:29+00:00',
+      local: '2026-12-28T22:46:29-07:00',
+      zone: 'MST',
+    };
     expect(formatLocalTime(time)).toBe('Mon, Dec 28, 10:46 PM MST');
   });
 });
@@ -98,8 +102,21 @@ describe('riskStretches', () => {
 
   it('changes color halfway between checkpoints', () => {
     expect(riskStretches(route('low', 'low', 'high'))).toEqual([
-      { risk: 'low', coordinates: [[0, 0], [4, 0], [7.5, 0]] },
-      { risk: 'high', coordinates: [[7.5, 0], [10, 0]] },
+      {
+        risk: 'low',
+        coordinates: [
+          [0, 0],
+          [4, 0],
+          [7.5, 0],
+        ],
+      },
+      {
+        risk: 'high',
+        coordinates: [
+          [7.5, 0],
+          [10, 0],
+        ],
+      },
     ]);
   });
 

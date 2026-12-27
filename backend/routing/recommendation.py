@@ -1,7 +1,8 @@
 """Ranks the routes and explains why the best one won."""
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import NamedTuple, Sequence
+from typing import NamedTuple
 
 from routing.risk import RiskLevel
 from routing.route_risk import RouteRisk

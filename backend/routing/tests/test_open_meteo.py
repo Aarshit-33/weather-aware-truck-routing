@@ -11,7 +11,9 @@ CHICAGO = (41.88, -87.63)
 DENVER = (39.74, -104.99)
 
 
-def hourly(wind=(10, 20, 30), gusts=(15, 25, 35), rain=(0, 0, 0), showers=(0, 0, 0), snow=(0, 0, 0)):
+def hourly(
+    wind=(10, 20, 30), gusts=(15, 25, 35), rain=(0, 0, 0), showers=(0, 0, 0), snow=(0, 0, 0)
+):
     return {
         "hourly": {
             "time": [int((NOON + timedelta(hours=i)).timestamp()) for i in range(len(wind))],
@@ -76,7 +78,8 @@ def test_showers_are_added_to_rain():
 
 
 @pytest.mark.parametrize(
-    "missing", [{"wind": (None,) * 3}, {"rain": (None,) * 3}, {"showers": (None,) * 3}, {"snow": (None,) * 3}]
+    "missing",
+    [{"wind": (None,) * 3}, {"rain": (None,) * 3}, {"showers": (None,) * 3}, {"snow": (None,) * 3}],
 )
 def test_missing_values_make_the_risk_unknown(missing):
     assert assess_risk(forecast(**missing).weather_at(NOON), 10_000).overall is None

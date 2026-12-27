@@ -43,7 +43,7 @@ def trips(request: Request) -> Response:
 
 @api_view(["POST"])
 def heatmap(request: Request) -> Response:
-    """Weather risk around the routes for every hour of the slider. Takes the same input as a trip."""
+    """Weather risk around the routes for every hour. Takes the same input as a trip."""
     return Response(services.analyze_heatmap(*_read_trip(request)))
 
 

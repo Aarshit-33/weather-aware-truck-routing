@@ -99,9 +99,7 @@ def assess_risk(weather: Weather, load_lb: float) -> RiskAssessment:
 
     levels = {"wind": wind, "rain": rain, "snow": snow}
     hazards = tuple(
-        name
-        for name, level in levels.items()
-        if level is not None and level >= RiskLevel.MODERATE
+        name for name, level in levels.items() if level is not None and level >= RiskLevel.MODERATE
     )
     return RiskAssessment(
         overall=_worst(list(levels.values())),
