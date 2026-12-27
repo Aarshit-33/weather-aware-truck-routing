@@ -56,6 +56,8 @@ class TripSerializer(serializers.Serializer):
     departure = serializers.DateTimeField(input_formats=["%Y-%m-%dT%H:%M"], default_timezone=None)
     load_lb = serializers.IntegerField(min_value=0, max_value=MAX_LOAD_LB)
     interval_miles = serializers.ChoiceField(choices=ALLOWED_INTERVALS_MILES)
+    # Only sent after this visitor's browser has uploaded forecasts.
+    weather_id = serializers.UUIDField(required=False)
 
     def validate(self, data: dict) -> dict:
         origin, destination = Place(**data["origin"]), Place(**data["destination"])
@@ -74,7 +76,12 @@ class TripSerializer(serializers.Serializer):
         }
 
     def to_trip_request(self) -> TripRequest:
-        return TripRequest(**self.validated_data)
+        trip = {name: value for name, value in self.validated_data.items() if name != "weather_id"}
+        return TripRequest(**trip)
+
+    def uploaded_weather_id(self) -> str | None:
+        weather_id = self.validated_data.get("weather_id")
+        return str(weather_id) if weather_id else None
 
 
 def _check_departure(departure: datetime) -> None:

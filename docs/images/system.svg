@@ -31,6 +31,9 @@
   <text x="388" y="284" font-size="17" fill="#10242a" font-weight="700" text-anchor="start">Server memory (cache)</text>
   <text x="388" y="307" font-size="14" fill="#4d6168" font-weight="400" text-anchor="start">Places, routes, forecasts</text>
   <text x="388" y="327" font-size="14" fill="#4d6168" font-weight="400" text-anchor="start">and used credits</text>
+  <path d="M210 202V228H858V212" fill="none" stroke="#0b4f5c" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+  <text x="858" y="250" font-size="13" fill="#4d6168" font-weight="400" text-anchor="middle">Backup: the browser gets the</text>
+  <text x="858" y="268" font-size="13" fill="#4d6168" font-weight="400" text-anchor="middle">forecasts if Django is refused</text>
   <line x1="268" y1="115" x2="368" y2="115" stroke="#0b4f5c" stroke-width="2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
   <text x="318" y="104" font-size="13" fill="#4d6168" font-weight="400" text-anchor="middle">JSON</text>
   <line x1="632" y1="80" x2="736" y2="66" stroke="#0b4f5c" stroke-width="2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>

@@ -35,7 +35,9 @@ export function TripAdvice({ trip, notice }: { trip: Trip; notice: string | null
         <Box role="status">
           <Typography variant="body2" sx={{ mb: 0.75 }}>
             {isWaiting
-              ? 'The weather service is busy. Trying again shortly.'
+              ? weather.next_load_in_seconds === 0
+                ? 'Loading the weather.'
+                : 'The weather service is busy. Trying again shortly.'
               : `Early result. Loading detailed weather: ${weather.loaded_places} of ${weather.total_places} places.`}
           </Typography>
           <LinearProgress

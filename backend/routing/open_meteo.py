@@ -97,13 +97,7 @@ class OpenMeteoClient:
         params = {
             "latitude": ",".join(str(lat) for lat, _ in places),
             "longitude": ",".join(str(lon) for _, lon in places),
-            "hourly": "wind_speed_10m,wind_gusts_10m,rain,showers,snowfall",
-            "wind_speed_unit": "mph",
-            "precipitation_unit": "inch",
-            "timeformat": "unixtime",
-            "start_hour": _api_hour(start),
-            # Hours past the end of the forecast are left out and become Unknown.
-            "end_hour": _api_hour(min(end, _last_forecast_hour())),
+            **forecast_params(start, end),
         }
         try:
             response = self._session.get(FORECAST_URL, params=params, timeout=TIMEOUT_S)
@@ -118,7 +112,21 @@ class OpenMeteoClient:
         answers = data if isinstance(data, list) else [data]  # One place comes without a list.
         if len(answers) != len(places):
             raise WeatherError("The weather service returned an incomplete answer.")
-        return [_parse_forecast(answer["hourly"]) for answer in answers]
+        first_hour = datetime.fromtimestamp(answers[0]["hourly"]["time"][0], timezone.utc)
+        return [parse_forecast(answer["hourly"], first_hour) for answer in answers]
+
+
+def forecast_params(start: datetime, end: datetime) -> dict[str, str]:
+    """What to ask Open-Meteo for, apart from the places."""
+    return {
+        "hourly": "wind_speed_10m,wind_gusts_10m,rain,showers,snowfall",
+        "wind_speed_unit": "mph",
+        "precipitation_unit": "inch",
+        "timeformat": "unixtime",
+        "start_hour": _api_hour(start),
+        # Hours past the end of the forecast are left out and become Unknown.
+        "end_hour": _api_hour(min(end, _last_forecast_hour())),
+    }
 
 
 def _wait_seconds(response: requests.Response) -> int:
@@ -135,9 +143,9 @@ def _api_hour(moment: datetime) -> str:
     return moment.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:00")
 
 
-def _parse_forecast(hourly: dict) -> HourlyForecast:
+def parse_forecast(hourly: dict, first_hour: datetime) -> HourlyForecast:
     return HourlyForecast(
-        first_hour=datetime.fromtimestamp(hourly["time"][0], timezone.utc),
+        first_hour=first_hour,
         wind_mph=hourly["wind_speed_10m"],
         gusts_mph=hourly["wind_gusts_10m"],
         rain_in=[_total(*pair) for pair in zip(hourly["rain"], hourly["showers"])],

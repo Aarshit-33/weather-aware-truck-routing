@@ -1,5 +1,6 @@
 """Shapes results into the JSON that the frontend reads."""
 
+from dataclasses import asdict
 from datetime import datetime, timedelta, timezone
 
 from routing.checkpoints import SECONDS_PER_HOUR
@@ -60,6 +61,8 @@ def _progress(weather: LoadedWeather) -> dict:
         "loaded_places": weather.loaded_places,
         "total_places": weather.total_places,
         "next_load_in_seconds": weather.next_load_in_seconds,
+        # What the browser can get by itself, if Open-Meteo refuses to answer this server.
+        "wanted": asdict(weather.wanted) if weather.wanted else None,
     }
 
 

@@ -12,6 +12,23 @@
 A trip that needs more than 300 forecasts gets them in steps. The page shows an early result and asks
 again until everything is there. The recommendation can change on the way, and the page says so.
 
+## When the server gets no weather
+
+Open-Meteo allows 10,000 free forecasts a day per internet address. Free hosting shares its address
+with other apps, so that limit can be used up before our first visitor arrives. Then the browser helps:
+
+1. Open-Meteo refuses Django.
+2. Django answers with the routes and a list of the forecasts it still needs.
+3. The browser gets them from Open-Meteo, using the visitor's own limit, and uploads them.
+4. Django checks them, and calculates the risk and the recommendation as usual.
+
+This is the only data from a browser that Django cannot fully verify: it can tell that a value is
+possible, but not that it is true. So these forecasts are kept under a random id and used **only for
+that visitor's trips**. Someone who uploads made-up weather only fools themselves.
+
+Code: [`browserWeather.ts`](../frontend/src/api/browserWeather.ts),
+[`browser_weather.py`](../backend/routing/browser_weather.py)
+
 ## API
 
 | Request | Answer |
@@ -20,9 +37,10 @@ again until everything is there. The recommendation can change on the way, and t
 | `POST /api/main-route/` | One route, without weather |
 | `POST /api/trips/` | Three routes, checkpoints and the recommendation |
 | `POST /api/heatmap/` | Risk for every cell and hour |
+| `POST /api/weather/` | Takes forecasts from the browser, see above |
 | `GET /api/health/` | Whether the server is awake |
 
-All three `POST` requests take the same input:
+The first three `POST` requests take the same input:
 
 ```json
 {
@@ -51,6 +69,7 @@ The form checks everything while you type. Django checks it all again, because a
 - Departure: not in the past, at most 13 days ahead
 - Load: a whole number from 0 to 80,000 lb
 - Interval: 10, 25 or 50 miles
+- Uploaded forecasts: at most 300 places and 3 MB, and only values that are possible, such as wind up to 260 mph
 
 Risk, ETAs and the recommendation are always calculated by Django and never taken from a request.
 
@@ -61,6 +80,7 @@ Risk, ETAs and the recommendation are always calculated by Django and never take
 | Place searches | 24 hours | Places rarely change |
 | Routes | 10 minutes | The three requests of a trip share them |
 | Forecasts | 30 minutes | Places within a few miles share one |
+| Forecasts from a browser | 30 minutes | Only for the visitor who uploaded them |
 
 Each visitor has **200 trip searches and 200 place searches a day**, counted by IP address. A trip
 costs one credit, however many requests it takes. Mistakes cost nothing. Only a hash of the address
@@ -78,6 +98,7 @@ with several threads**. More processes would need a shared cache, such as Redis.
 | `trip_planner.py` | Runs the analysis from start to end |
 | `checkpoints.py`, `forecast.py`, `risk.py`, `route_risk.py`, `recommendation.py`, `heatmap.py` | The rules, without network calls |
 | `tomtom.py`, `open_meteo.py`, `weather_loader.py` | The outside services |
+| `browser_weather.py` | Checks forecasts from the visitor's browser |
 | `daily_limit.py` | Credits per visitor |
 
 | Frontend, `frontend/src/` | |

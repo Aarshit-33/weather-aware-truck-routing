@@ -80,6 +80,23 @@ export interface WeatherProgress {
   loaded_places: number;
   total_places: number;
   next_load_in_seconds: number | null;
+  /** Set when Open-Meteo refuses Django, so that the browser can get these forecasts. */
+  wanted: WantedWeather | null;
+}
+
+export interface WantedWeather {
+  /** [latitude, longitude] */
+  places: [number, number][];
+  /** What to ask Open-Meteo for, apart from the places. */
+  params: { start_hour: string } & Record<string, string>;
+}
+
+export interface WeatherUpload {
+  weather_id: string;
+  start_hour: string;
+  places: [number, number][];
+  /** One entry per place, with the names and units of Open-Meteo. */
+  hourly: Record<string, (number | null)[]>[];
 }
 
 export interface Trip {

@@ -79,6 +79,7 @@ class FakeOpenMeteo:
 @pytest.fixture(autouse=True)
 def fresh_credits():
     caches["limits"].clear()
+    caches["browser_weather"].clear()
 
 
 @pytest.fixture

@@ -46,6 +46,12 @@ CACHES = {
     "default": {"BACKEND": MEMORY_CACHE, "OPTIONS": {"MAX_ENTRIES": 5000}},
     # Routes: up to 40,000 points each, so only the latest trips are kept.
     "routes": {"BACKEND": MEMORY_CACHE, "LOCATION": "routes", "OPTIONS": {"MAX_ENTRIES": 20}},
+    # Forecasts from visitors' browsers. Separate, so they cannot push out the shared ones.
+    "browser_weather": {
+        "BACKEND": MEMORY_CACHE,
+        "LOCATION": "browser_weather",
+        "OPTIONS": {"MAX_ENTRIES": 5000},
+    },
     # Used credits. Separate, so that a full cache of forecasts cannot push them out.
     "limits": {"BACKEND": MEMORY_CACHE, "LOCATION": "limits", "OPTIONS": {"MAX_ENTRIES": 50_000}},
 }

@@ -3,6 +3,9 @@
 Compares three truck routes and recommends the safest one, using the weather forecast for each
 place at the time the truck gets there.
 
+**[Open the live app](https://weather-aware-truck-routing-eight-iota.vercel.app)** (the free server may
+need a minute to wake up)
+
 ![Three routes from Chicago to Denver with the recommended route and the forecast slider](docs/images/app.png)
 
 - **Three truck routes** with time, distance and miles at each risk level
@@ -73,8 +76,8 @@ They use made-up answers from the outside services, so they need no key and no i
 
 - Driving is **nonstop**, without breaks or legal rest times.
 - Missing weather is shown as **Unknown** and counts like Severe, so it never makes a route look safer.
-- The free weather limit allows roughly **15 to 30 different trips a day**. After that, the routes
-  still appear, but without weather.
+- The weather service is free up to a daily limit. If the server has used up its limit, **your browser
+  gets the forecasts instead**, with your own limit of roughly 25 trips a day.
 - It is a planning aid, not a replacement for official warnings and road closures.
 
 ## Read more

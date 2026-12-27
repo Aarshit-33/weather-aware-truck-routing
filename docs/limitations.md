@@ -17,9 +17,11 @@
 
 ## Limitations
 
-- **Free weather limit.** Open-Meteo allows 10,000 forecasts a day, enough for roughly 15 to 30
-  different trips for all visitors together. When it is used up, routes appear without weather
-  and without a recommendation.
+- **Free weather limit.** Open-Meteo allows 10,000 forecasts a day per internet address. When the
+  server's limit is used up, the browser gets the forecasts with the visitor's own limit, enough for
+  roughly 25 trips a day. If that is used up too, routes appear without weather and without a recommendation.
+- **Weather from the browser cannot be verified.** It is only used for that visitor. See
+  [Architecture](architecture.md#when-the-server-gets-no-weather).
 - **Forecasts are uncertain**, more so for later days. They cover 16 days, so the end of a long trip
   that starts late can be Unknown.
 - **Places within a few miles share a forecast.** Very local weather, such as on a mountain pass, can be missed.

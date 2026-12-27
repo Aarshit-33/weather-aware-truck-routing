@@ -1,4 +1,5 @@
-import type { Heatmap, Place, Road, Trip, TripRequest } from './types';
+import { uploadedWeather } from './browserWeather';
+import type { Heatmap, Place, Road, Trip, TripRequest, WeatherUpload } from './types';
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? '';
 
@@ -28,18 +29,22 @@ export async function findMainRoute(trip: TripRequest, signal: AbortSignal): Pro
 }
 
 export async function planTrip(trip: TripRequest, signal: AbortSignal): Promise<Trip> {
-  return post('/api/trips/', trip, signal);
+  return post('/api/trips/', { ...trip, ...uploadedWeather() }, signal);
 }
 
 export async function findHeatmap(trip: TripRequest, signal: AbortSignal): Promise<Heatmap> {
-  return post('/api/heatmap/', trip, signal);
+  return post('/api/heatmap/', { ...trip, ...uploadedWeather() }, signal);
 }
 
-function post<T>(path: string, trip: TripRequest, signal: AbortSignal): Promise<T> {
+export async function uploadWeather(weather: WeatherUpload, signal: AbortSignal): Promise<void> {
+  await post('/api/weather/', weather, signal);
+}
+
+function post<T>(path: string, body: unknown, signal: AbortSignal): Promise<T> {
   return request(path, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(trip),
+    body: JSON.stringify(body),
     signal,
   });
 }

@@ -3,6 +3,7 @@
 The cache lives in the server's memory and is shared by all users.
 """
 
+from datetime import datetime
 from functools import lru_cache
 from hashlib import sha256
 
@@ -13,10 +14,10 @@ from django.core.exceptions import ImproperlyConfigured
 from routing.geo import simplify_line
 from routing.heatmap import build_heatmap
 from routing.json_output import heatmap_to_json, main_route_to_json, trip_to_json
-from routing.open_meteo import OpenMeteoClient
+from routing.open_meteo import HourlyForecast, Location, OpenMeteoClient
 from routing.tomtom import FoundRoute, Place, TomTomClient
 from routing.trip_planner import Route, TripRequest, plan_trip
-from routing.weather_loader import WeatherLoader
+from routing.weather_loader import WeatherLoader, save_forecasts
 
 PLACES_CACHE_S = 24 * 60 * 60
 ROUTES_CACHE_S = 10 * 60
@@ -60,18 +61,27 @@ def preview_trip(trip: TripRequest) -> dict:
     return main_route_to_json(trip, route)
 
 
-def analyze_trip(trip: TripRequest) -> dict:
+def analyze_trip(trip: TripRequest, weather_id: str | None) -> dict:
     """Plan a trip with the weather loaded so far, plus the next step of it."""
-    return trip_to_json(trip, plan_trip(trip, _find_routes(trip), _weather_loader()))
+    plan = plan_trip(trip, _find_routes(trip), _weather_loader(weather_id))
+    return trip_to_json(trip, plan)
 
 
-def analyze_heatmap(trip: TripRequest) -> dict:
+def analyze_heatmap(trip: TripRequest, weather_id: str | None) -> dict:
     """Weather risk around the routes of a trip, for all hours at once."""
-    return heatmap_to_json(trip, build_heatmap(trip, _find_routes(trip), _weather_loader()))
+    heatmap = build_heatmap(trip, _find_routes(trip), _weather_loader(weather_id))
+    return heatmap_to_json(trip, heatmap)
 
 
-def _weather_loader() -> WeatherLoader:
-    return WeatherLoader(open_meteo_client(), cache)
+def save_browser_weather(
+    weather_id: str, start: datetime, forecasts: dict[Location, HourlyForecast]
+) -> None:
+    """Keep forecasts from a visitor's browser, apart from the ones that everybody shares."""
+    save_forecasts(caches["browser_weather"], forecasts, start, weather_id)
+
+
+def _weather_loader(weather_id: str | None) -> WeatherLoader:
+    return WeatherLoader(open_meteo_client(), cache, caches["browser_weather"], weather_id)
 
 
 def _find_routes(trip: TripRequest) -> list[Route]:
