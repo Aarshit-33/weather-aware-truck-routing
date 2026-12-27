@@ -10,6 +10,7 @@ import { MainRouteCard } from './components/MainRouteCard';
 import { MapSection } from './components/MapSection';
 import { RouteComparison } from './components/RouteComparison';
 import { TripForm } from './components/TripForm';
+import { ServerNotice } from './components/ServerNotice';
 import { LoadingRoutes, TripAdvice } from './components/TripStatus';
 import { TripSummary } from './components/TripSummary';
 import { useTrip } from './hooks/useTrip';
@@ -92,6 +93,7 @@ export default function App() {
             isBar={isWide}
           />
         </Box>
+        <ServerNotice />
       </Paper>
 
       <MapSection

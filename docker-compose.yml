@@ -1,0 +1,30 @@
+# Runs the whole app: docker compose up --build, then open http://localhost:8080
+name: truck-routing
+
+services:
+  api:
+    build: backend
+    env_file: backend/.env
+    environment:
+      DJANGO_DEBUG: "false"
+      DJANGO_ALLOWED_HOSTS: api,localhost
+      DJANGO_PROXY_COUNT: "1" # nginx, in the web container
+    # The same as on Render's free plan, so problems show up here first.
+    mem_limit: 512m
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health/')"
+      interval: 5s
+      timeout: 4s
+      retries: 12
+
+  web:
+    build: frontend
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      api:
+        condition: service_healthy

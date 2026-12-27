@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 364" role="img" aria-label="The browser talks to Django, which asks TomTom for routes and Open-Meteo for weather. The background map comes from OpenFreeMap." font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#0b4f5c"/></marker></defs>
+  <rect width="1000" height="364" rx="12" fill="#ffffff"/>
+  <rect x="24" y="32" width="240" height="166" rx="10" fill="#f1f6f7" stroke="#8fb3ba"/>
+  <text x="40" y="60" font-size="17" fill="#10242a" font-weight="700" text-anchor="start">Browser (React)</text>
+  <text x="40" y="83" font-size="14" fill="#4d6168" font-weight="400" text-anchor="start">Form and first checks</text>
+  <text x="40" y="103" font-size="14" fill="#4d6168" font-weight="400" text-anchor="start">Map and route table</text>
+  <text x="40" y="123" font-size="14" fill="#4d6168" font-weight="400" text-anchor="start">Draws the heatmap and moves</text>
+  <text x="40" y="143" font-size="14" fill="#4d6168" font-weight="400" text-anchor="start">the trucks without asking</text>
+  <text x="40" y="163" font-size="14" fill="#4d6168" font-weight="400" text-anchor="start">the server again</text>
+  <rect x="372" y="32" width="256" height="166" rx="10" fill="#0b4f5c" stroke="#0b4f5c"/>
+  <text x="388" y="60" font-size="17" fill="#ffffff" font-weight="700" text-anchor="start">Django API</text>
+  <text x="388" y="83" font-size="14" fill="#d9ecef" font-weight="400" text-anchor="start">Checks all input again</text>
+  <text x="388" y="103" font-size="14" fill="#d9ecef" font-weight="400" text-anchor="start">Checkpoints and ETAs</text>
+  <text x="388" y="123" font-size="14" fill="#d9ecef" font-weight="400" text-anchor="start">Weather risk per checkpoint</text>
+  <text x="388" y="143" font-size="14" fill="#d9ecef" font-weight="400" text-anchor="start">Ranks the routes</text>
+  <text x="388" y="163" font-size="14" fill="#d9ecef" font-weight="400" text-anchor="start">Keeps the TomTom key</text>
+  <rect x="740" y="24" width="236" height="84" rx="10" fill="#f1f6f7" stroke="#8fb3ba"/>
+  <text x="756" y="52" font-size="17" fill="#10242a" font-weight="700" text-anchor="start">TomTom</text>
+  <text x="756" y="75" font-size="14" fill="#4d6168" font-weight="400" text-anchor="start">Places, truck routes</text>
+  <text x="756" y="95" font-size="14" fill="#4d6168" font-weight="400" text-anchor="start">and driving times</text>
+  <rect x="740" y="124" width="236" height="84" rx="10" fill="#f1f6f7" stroke="#8fb3ba"/>
+  <text x="756" y="152" font-size="17" fill="#10242a" font-weight="700" text-anchor="start">Open-Meteo</text>
+  <text x="756" y="175" font-size="14" fill="#4d6168" font-weight="400" text-anchor="start">Hourly wind, gusts,</text>
+  <text x="756" y="195" font-size="14" fill="#4d6168" font-weight="400" text-anchor="start">rain and snow</text>
+  <rect x="24" y="256" width="240" height="84" rx="10" fill="#f1f6f7" stroke="#8fb3ba"/>
+  <text x="40" y="284" font-size="17" fill="#10242a" font-weight="700" text-anchor="start">OpenFreeMap</text>
+  <text x="40" y="307" font-size="14" fill="#4d6168" font-weight="400" text-anchor="start">Background map, from</text>
+  <text x="40" y="327" font-size="14" fill="#4d6168" font-weight="400" text-anchor="start">OpenStreetMap data</text>
+  <rect x="372" y="256" width="256" height="84" rx="10" fill="#f1f6f7" stroke="#8fb3ba"/>
+  <text x="388" y="284" font-size="17" fill="#10242a" font-weight="700" text-anchor="start">Server memory (cache)</text>
+  <text x="388" y="307" font-size="14" fill="#4d6168" font-weight="400" text-anchor="start">Places, routes, forecasts</text>
+  <text x="388" y="327" font-size="14" fill="#4d6168" font-weight="400" text-anchor="start">and used credits</text>
+  <line x1="268" y1="115" x2="368" y2="115" stroke="#0b4f5c" stroke-width="2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+  <text x="318" y="104" font-size="13" fill="#4d6168" font-weight="400" text-anchor="middle">JSON</text>
+  <line x1="632" y1="80" x2="736" y2="66" stroke="#0b4f5c" stroke-width="2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+  <line x1="632" y1="152" x2="736" y2="166" stroke="#0b4f5c" stroke-width="2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+  <line x1="144" y1="202" x2="144" y2="252" stroke="#0b4f5c" stroke-width="2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+  <line x1="500" y1="202" x2="500" y2="252" stroke="#0b4f5c" stroke-width="2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+</svg>

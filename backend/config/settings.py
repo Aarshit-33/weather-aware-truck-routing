@@ -15,10 +15,23 @@ TOMTOM_API_KEY = os.environ.get("TOMTOM_API_KEY", "")
 # so a new random one on every start is fine.
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY") or get_random_secret_key()
 DEBUG = os.environ.get("DJANGO_DEBUG", "false").lower() == "true"
-ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
 
-INSTALLED_APPS = ["rest_framework", "routing"]
+
+def _list(name: str, default: str = "") -> list[str]:
+    """A setting with several values, separated by commas."""
+    return [value.strip() for value in os.environ.get(name, default).split(",") if value.strip()]
+
+
+ALLOWED_HOSTS = _list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
+# Render sets this to the address it gave the app.
+ALLOWED_HOSTS += _list("RENDER_EXTERNAL_HOSTNAME")
+
+# Websites that may call this API from a browser. Not needed when both share one address.
+CORS_ALLOWED_ORIGINS = _list("CORS_ALLOWED_ORIGINS")
+
+INSTALLED_APPS = ["corsheaders", "rest_framework", "routing"]
 MIDDLEWARE = [
+    "corsheaders.middleware.CorsMiddleware",
     "django.middleware.gzip.GZipMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.middleware.common.CommonMiddleware",

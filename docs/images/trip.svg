@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 222" role="img" aria-label="Six steps: routes, checkpoints, ETA, weather, risk, best route, with an example." font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#0b4f5c"/></marker></defs>
+  <rect width="1000" height="222" rx="12" fill="#ffffff"/>
+  <rect x="20" y="24" width="143" height="98" rx="10" fill="#f1f6f7" stroke="#8fb3ba"/>
+  <text x="32" y="52" font-size="16" fill="#10242a" font-weight="700" text-anchor="start">1. Routes</text>
+  <text x="32" y="80" font-size="14" fill="#4d6168" font-weight="400" text-anchor="start">TomTom finds</text>
+  <text x="32" y="100" font-size="14" fill="#4d6168" font-weight="400" text-anchor="start">3 truck routes</text>
+  <line x1="165" y1="73" x2="182" y2="73" stroke="#0b4f5c" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="32" y="180" font-size="13" fill="#10242a" font-weight="400" text-anchor="start">Chicago to Denver</text>
+  <text x="32" y="200" font-size="13" fill="#10242a" font-weight="400" text-anchor="start">Route A, 1,006 mi</text>
+  <rect x="183" y="24" width="143" height="98" rx="10" fill="#f1f6f7" stroke="#8fb3ba"/>
+  <text x="195" y="52" font-size="16" fill="#10242a" font-weight="700" text-anchor="start">2. Checkpoints</text>
+  <text x="195" y="80" font-size="14" fill="#4d6168" font-weight="400" text-anchor="start">One every 10, 25</text>
+  <text x="195" y="100" font-size="14" fill="#4d6168" font-weight="400" text-anchor="start">or 50 miles</text>
+  <line x1="328" y1="73" x2="345" y2="73" stroke="#0b4f5c" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="195" y="180" font-size="13" fill="#10242a" font-weight="400" text-anchor="start">Mile 500</text>
+  <rect x="346" y="24" width="143" height="98" rx="10" fill="#f1f6f7" stroke="#8fb3ba"/>
+  <text x="358" y="52" font-size="16" fill="#10242a" font-weight="700" text-anchor="start">3. ETA</text>
+  <text x="358" y="80" font-size="14" fill="#4d6168" font-weight="400" text-anchor="start">Departure plus the</text>
+  <text x="358" y="100" font-size="14" fill="#4d6168" font-weight="400" text-anchor="start">driving time so far</text>
+  <line x1="491" y1="73" x2="508" y2="73" stroke="#0b4f5c" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="358" y="180" font-size="13" fill="#10242a" font-weight="400" text-anchor="start">8:00 AM + 7h 50m</text>
+  <text x="358" y="200" font-size="13" fill="#10242a" font-weight="400" text-anchor="start">= 3:50 PM</text>
+  <rect x="509" y="24" width="143" height="98" rx="10" fill="#f1f6f7" stroke="#8fb3ba"/>
+  <text x="521" y="52" font-size="16" fill="#10242a" font-weight="700" text-anchor="start">4. Weather</text>
+  <text x="521" y="80" font-size="14" fill="#4d6168" font-weight="400" text-anchor="start">Forecast for that</text>
+  <text x="521" y="100" font-size="14" fill="#4d6168" font-weight="400" text-anchor="start">place and hour</text>
+  <line x1="654" y1="73" x2="671" y2="73" stroke="#0b4f5c" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="521" y="180" font-size="13" fill="#10242a" font-weight="400" text-anchor="start">38 mph wind,</text>
+  <text x="521" y="200" font-size="13" fill="#10242a" font-weight="400" text-anchor="start">no rain or snow</text>
+  <rect x="672" y="24" width="143" height="98" rx="10" fill="#f1f6f7" stroke="#8fb3ba"/>
+  <text x="684" y="52" font-size="16" fill="#10242a" font-weight="700" text-anchor="start">5. Risk</text>
+  <text x="684" y="80" font-size="14" fill="#4d6168" font-weight="400" text-anchor="start">Worst of wind,</text>
+  <text x="684" y="100" font-size="14" fill="#4d6168" font-weight="400" text-anchor="start">rain and snow</text>
+  <line x1="817" y1="73" x2="834" y2="73" stroke="#0b4f5c" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="684" y="180" font-size="13" fill="#10242a" font-weight="400" text-anchor="start">High up to 40,000 lb,</text>
+  <text x="684" y="200" font-size="13" fill="#10242a" font-weight="400" text-anchor="start">Severe above it</text>
+  <rect x="835" y="24" width="143" height="98" rx="10" fill="#0b4f5c" stroke="#0b4f5c"/>
+  <text x="847" y="52" font-size="16" fill="#fff" font-weight="700" text-anchor="start">6. Best route</text>
+  <text x="847" y="80" font-size="14" fill="#d9ecef" font-weight="400" text-anchor="start">Fewest dangerous</text>
+  <text x="847" y="100" font-size="14" fill="#d9ecef" font-weight="400" text-anchor="start">miles wins</text>
+  <text x="847" y="180" font-size="13" fill="#10242a" font-weight="400" text-anchor="start">Compared with the</text>
+  <text x="847" y="200" font-size="13" fill="#10242a" font-weight="400" text-anchor="start">other two routes</text>
+  <text x="32" y="154" font-size="14" fill="#0b4f5c" font-weight="700" text-anchor="start">Example</text>
+</svg>

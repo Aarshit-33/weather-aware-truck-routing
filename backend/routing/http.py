@@ -16,7 +16,13 @@ def session_with_retries(retry_on: Collection[int]) -> requests.Session:
     """
     session = requests.Session()
     retries = Retry(
-        total=2, read=0, backoff_factor=0.5, status_forcelist=retry_on, raise_on_status=False
+        total=2,
+        read=0,
+        backoff_factor=0.5,
+        status_forcelist=retry_on,
+        raise_on_status=False,
+        # Otherwise it waits as long as a busy service asks for, which can be hours.
+        respect_retry_after_header=False,
     )
     session.mount("https://", HTTPAdapter(max_retries=retries))
     return session

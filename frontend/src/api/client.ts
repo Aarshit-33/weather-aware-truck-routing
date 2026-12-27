@@ -13,6 +13,11 @@ export class ApiError extends Error {
   }
 }
 
+/** Resolves when the server is awake and answers. */
+export async function checkServer(signal: AbortSignal): Promise<void> {
+  await request('/api/health/', { signal });
+}
+
 export async function searchPlaces(query: string, signal: AbortSignal): Promise<Place[]> {
   return request(`/api/places/?q=${encodeURIComponent(query)}`, { signal });
 }

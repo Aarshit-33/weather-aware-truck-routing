@@ -1,0 +1,6 @@
+# The key is given to the container when it starts. It must never be inside the image.
+.env
+.env.*
+.venv/
+**/__pycache__/
+.pytest_cache/

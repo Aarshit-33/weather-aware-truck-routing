@@ -5,18 +5,17 @@ Everything TomTom-specific stays in this file. The rest of the app only sees
 """
 
 import math
-from bisect import bisect_left
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
-from itertools import accumulate
 from typing import Sequence
 from urllib.parse import quote
 
+import numpy as np
 import requests
 
 from routing.checkpoints import RoutePoint
-from routing.geo import distance_miles
+from routing.geo import distance_miles, miles_along
 from routing.http import session_with_retries
 
 BASE_URL = "https://api.tomtom.com"
@@ -207,32 +206,29 @@ def parse_route(route: dict) -> FoundRoute:
     if not progress:
         raise RoutingError("The routing service returned a route without travel times.")
 
-    known_indexes = [entry["pointIndex"] for entry in progress]
-    traveled = _distance_so_far(locations)
+    # Routes have up to 40,000 points, so NumPy handles all of them at once.
+    lats, lons = np.array(locations).T
+    traveled = miles_along(lats, lons)
+    known = np.array([entry["pointIndex"] for entry in progress])
+    meters = np.array([entry["distanceInMeters"] for entry in progress])
+    seconds = np.array([entry["travelTimeInSeconds"] for entry in progress])
 
-    points = []
-    for index, (lat, lon) in enumerate(locations):
-        position = min(max(bisect_left(known_indexes, index), 1), len(progress) - 1)
-        before, after = progress[position - 1], progress[position]
-        start, end = traveled[before["pointIndex"]], traveled[after["pointIndex"]]
-        share = (traveled[index] - start) / (end - start) if end > start else 0.0
+    # The progress entries before and after every point, and how far it is between them.
+    after = np.clip(np.searchsorted(known, np.arange(len(locations))), 1, len(known) - 1)
+    before = after - 1
+    start, end = traveled[known[before]], traveled[known[after]]
+    length = np.where(end > start, end - start, 1.0)
+    share = np.where(end > start, (traveled - start) / length, 0.0)
 
-        meters = _between(before["distanceInMeters"], after["distanceInMeters"], share)
-        seconds = _between(before["travelTimeInSeconds"], after["travelTimeInSeconds"], share)
-        points.append(RoutePoint(lat, lon, meters / METERS_PER_MILE, seconds))
+    def estimate(values: np.ndarray) -> list[float]:
+        return (values[before] + (values[after] - values[before]) * share).tolist()
 
+    miles = estimate(meters / METERS_PER_MILE)
+    points = [
+        RoutePoint(lat, lon, *rest) for (lat, lon), *rest in zip(locations, miles, estimate(seconds))
+    ]
     has_ferry = any(section["sectionType"] == "FERRY" for section in route.get("sections", []))
     return FoundRoute(points, has_ferry)
-
-
-def _between(start: float, end: float, share: float) -> float:
-    return start + (end - start) * share
-
-
-def _distance_so_far(locations: Sequence[tuple[float, float]]) -> list[float]:
-    """Miles from the first location to each location, along the line."""
-    steps = (distance_miles(a, b) for a, b in zip(locations, locations[1:]))
-    return list(accumulate(steps, initial=0.0))
 
 
 def _detour_place(start: Place, end: Place, along: float, sideways: float) -> Place:

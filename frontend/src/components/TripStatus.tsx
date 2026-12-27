@@ -3,6 +3,7 @@ import Box from '@mui/material/Box';
 import LinearProgress from '@mui/material/LinearProgress';
 import Skeleton from '@mui/material/Skeleton';
 import Typography from '@mui/material/Typography';
+import { isStillLoading } from '../api/loadWithWeather';
 import type { Road, Trip } from '../api/types';
 import { MainRouteCard } from './MainRouteCard';
 
@@ -25,11 +26,12 @@ export function LoadingRoutes({ mainRoute }: { mainRoute: Road | null }) {
 /** What the driver should do, and how sure we are of it. */
 export function TripAdvice({ trip, notice }: { trip: Trip; notice: string | null }) {
   const { weather, recommendation, warnings } = trip;
-  const isWaiting = !weather.complete && weather.loaded_places === 0;
+  const isLoading = isStillLoading(weather);
+  const isWaiting = isLoading && weather.loaded_places === 0;
 
   return (
     <Box sx={{ display: 'grid', gap: 1.5 }}>
-      {!weather.complete && (
+      {isLoading && (
         <Box role="status">
           <Typography variant="body2" sx={{ mb: 0.75 }}>
             {isWaiting

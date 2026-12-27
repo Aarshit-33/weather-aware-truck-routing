@@ -1,0 +1,16 @@
+# Render reads this file to set up the Django server.
+services:
+  - type: web
+    name: truck-routing-api
+    runtime: docker
+    plan: free
+    rootDir: backend
+    healthCheckPath: /api/health/
+    envVars:
+      # Render asks for these two. They are never stored in the repository.
+      - key: TOMTOM_API_KEY
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS # The address of the website, such as https://name.vercel.app
+        sync: false
+      - key: DJANGO_PROXY_COUNT
+        value: "1"

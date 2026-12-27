@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 232" role="img" aria-label="Each checkpoint covers half the distance to its neighbors." font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#0b4f5c"/></marker></defs>
+  <rect width="1000" height="232" rx="12" fill="#ffffff"/>
+  <text x="24" y="34" font-size="17" fill="#10242a" font-weight="700" text-anchor="start">A 90 mile route with a checkpoint every 25 miles</text>
+  <rect x="70" y="96" width="115.5" height="26" fill="#4caf82"/>
+  <text x="128.75" y="146" font-size="14" fill="#4d6168" font-weight="400" text-anchor="middle">12.5 mi</text>
+  <rect x="187.5" y="96" width="233" height="26" fill="#f4c430"/>
+  <text x="305" y="146" font-size="14" fill="#4d6168" font-weight="400" text-anchor="middle">25 mi</text>
+  <rect x="422.5" y="96" width="233" height="26" fill="#f07f1b"/>
+  <text x="540" y="146" font-size="14" fill="#4d6168" font-weight="400" text-anchor="middle">25 mi</text>
+  <rect x="657.5" y="96" width="186" height="26" fill="#4caf82"/>
+  <text x="751.5" y="146" font-size="14" fill="#4d6168" font-weight="400" text-anchor="middle">20 mi</text>
+  <rect x="845.5" y="96" width="68.5" height="26" fill="#4caf82"/>
+  <text x="880.75" y="146" font-size="14" fill="#4d6168" font-weight="400" text-anchor="middle">7.5 mi</text>
+  <circle cx="70" cy="109" r="8" fill="#fff" stroke="#10242a" stroke-width="2.5"/>
+  <text x="70" y="66" font-size="14" fill="#10242a" font-weight="700" text-anchor="middle">Mile 0</text>
+  <text x="70" y="84" font-size="13" fill="#4d6168" font-weight="400" text-anchor="middle">Low</text>
+  <circle cx="305" cy="109" r="8" fill="#fff" stroke="#10242a" stroke-width="2.5"/>
+  <text x="305" y="66" font-size="14" fill="#10242a" font-weight="700" text-anchor="middle">Mile 25</text>
+  <text x="305" y="84" font-size="13" fill="#4d6168" font-weight="400" text-anchor="middle">Moderate</text>
+  <circle cx="540" cy="109" r="8" fill="#fff" stroke="#10242a" stroke-width="2.5"/>
+  <text x="540" y="66" font-size="14" fill="#10242a" font-weight="700" text-anchor="middle">Mile 50</text>
+  <text x="540" y="84" font-size="13" fill="#4d6168" font-weight="400" text-anchor="middle">High</text>
+  <circle cx="775" cy="109" r="8" fill="#fff" stroke="#10242a" stroke-width="2.5"/>
+  <text x="775" y="66" font-size="14" fill="#10242a" font-weight="700" text-anchor="middle">Mile 75</text>
+  <text x="775" y="84" font-size="13" fill="#4d6168" font-weight="400" text-anchor="middle">Low</text>
+  <circle cx="916" cy="109" r="8" fill="#fff" stroke="#10242a" stroke-width="2.5"/>
+  <text x="916" y="66" font-size="14" fill="#10242a" font-weight="700" text-anchor="middle">Mile 90</text>
+  <text x="916" y="84" font-size="13" fill="#4d6168" font-weight="400" text-anchor="middle">Low</text>
+  <text x="24" y="184" font-size="14.5" fill="#10242a" font-weight="400" text-anchor="start">Every checkpoint stands for the road halfway to its neighbors, so the parts always add up to the whole route.</text>
+  <text x="24" y="210" font-size="14.5" fill="#10242a" font-weight="700" text-anchor="start">Low 40 mi, Moderate 25 mi, High 25 mi. Average risk = (40 × 0 + 25 × 1 + 25 × 2) / 90 = 0.83</text>
+</svg>

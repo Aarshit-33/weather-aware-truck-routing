@@ -9,6 +9,12 @@ from routing.trip_planner import TripRequest
 
 
 @api_view(["GET"])
+def health(request: Request) -> Response:
+    """Tells the hosting service and the page that the server is awake. Costs no credits."""
+    return Response({"status": "ok"})
+
+
+@api_view(["GET"])
 def places(request: Request) -> Response:
     """Suggest places while the user types: /api/places/?q=chica"""
     search = PlaceSearchSerializer(data=request.query_params)

@@ -7,6 +7,7 @@ from importlib.resources import files
 from typing import Sequence
 from zoneinfo import ZoneInfo
 
+import numpy as np
 from timezonefinder import timezone_at
 
 from routing.checkpoints import RoutePoint
@@ -24,6 +25,18 @@ def distance_miles(a: tuple[float, float], b: tuple[float, float]) -> float:
     return 2 * EARTH_RADIUS_MILES * math.asin(math.sqrt(h))
 
 
+def miles_along(lats: np.ndarray, lons: np.ndarray) -> np.ndarray:
+    """Miles from the first point to every point of a line. `distance_miles` for many points."""
+    lat, lon = np.radians(lats), np.radians(lons)
+    h = (
+        np.sin(np.diff(lat) / 2) ** 2
+        + np.cos(lat[:-1]) * np.cos(lat[1:]) * np.sin(np.diff(lon) / 2) ** 2
+    )
+    steps = 2 * EARTH_RADIUS_MILES * np.arcsin(np.sqrt(h))
+    return np.concatenate(([0.0], np.cumsum(steps)))
+
+
+@lru_cache(maxsize=10_000)  # Places near a border take long, and trips are asked for repeatedly.
 def local_timezone(lat: float, lon: float) -> tzinfo:
     return ZoneInfo(timezone_at(lat=lat, lng=lon) or "UTC")
 
@@ -47,30 +60,28 @@ def simplify_line(points: Sequence[RoutePoint], tolerance_deg: float) -> list[Ro
     Start with only the two ends. If some point is further than the tolerance from
     the straight line between them, keep the furthest one and check both halves.
     """
+    line = np.array([(point.lon, point.lat) for point in points])
     keep = {0, len(points) - 1}
     sections = [(0, len(points) - 1)]
     while sections:
         first, last = sections.pop()
-        furthest, distance = _furthest_point(points, first, last)
+        furthest, distance = _furthest_point(line, first, last)
         if distance > tolerance_deg:
             keep.add(furthest)
             sections += [(first, furthest), (furthest, last)]
     return [points[index] for index in sorted(keep)]
 
 
-def _furthest_point(points: Sequence[RoutePoint], first: int, last: int) -> tuple[int, float]:
+def _furthest_point(line: np.ndarray, first: int, last: int) -> tuple[int, float]:
     """The point between `first` and `last` furthest from the straight line joining them."""
-    start, end = points[first], points[last]
-    dx, dy = end.lon - start.lon, end.lat - start.lat
-    length_squared = dx * dx + dy * dy
-
-    furthest, longest = first, 0.0
-    for index in range(first + 1, last):
-        x, y = points[index].lon - start.lon, points[index].lat - start.lat
-        if length_squared:
-            share = min(max((x * dx + y * dy) / length_squared, 0.0), 1.0)
-            x, y = x - share * dx, y - share * dy
-        distance = x * x + y * y
-        if distance > longest:
-            furthest, longest = index, distance
-    return furthest, math.sqrt(longest)
+    if last - first < 2:
+        return first, 0.0
+    direction = line[last] - line[first]
+    offsets = line[first + 1 : last] - line[first]
+    length_squared = direction @ direction
+    if length_squared:
+        shares = np.clip(offsets @ direction / length_squared, 0, 1)
+        offsets = offsets - shares[:, None] * direction
+    distances = (offsets**2).sum(axis=1)
+    furthest = int(distances.argmax())
+    return first + 1 + furthest, math.sqrt(distances[furthest])

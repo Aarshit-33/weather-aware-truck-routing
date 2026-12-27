@@ -3,6 +3,11 @@ import type { WeatherProgress } from './types';
 /** Longer waits mean the daily weather limit is used up, so asking again won't help. */
 const LONGEST_WAIT_S = 120;
 
+/** Whether more weather is on its way. */
+export function isStillLoading({ next_load_in_seconds: wait }: WeatherProgress): boolean {
+  return wait !== null && wait <= LONGEST_WAIT_S;
+}
+
 /**
  * Ask for something that needs weather, then keep asking until all of the weather is there.
  *
@@ -19,7 +24,7 @@ export async function loadWithWeather<T extends { weather: WeatherProgress }>(
 
     const wait = result.weather.next_load_in_seconds;
     if (wait === null) return true;
-    if (wait > LONGEST_WAIT_S) return false;
+    if (!isStillLoading(result.weather)) return false;
     await sleep(wait * 1000, signal);
   }
 }
