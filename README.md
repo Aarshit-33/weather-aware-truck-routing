@@ -6,7 +6,7 @@ place at the time the truck gets there.
 **[Open the live app](https://weather-aware-truck-routing-eight-iota.vercel.app)** (the free server may
 need a minute to wake up)
 
-![Three routes from Chicago to Denver with the recommended route and the forecast slider](docs/images/app.png)
+![Boston to Atlanta: the app recommends Route B, which takes an hour longer but avoids the High-risk miles of a storm](docs/images/app.png)
 
 - **Three truck routes** with time, distance and miles at each risk level
 - **Checkpoints** every 10, 25 or 50 miles, each with its ETA, weather and risk

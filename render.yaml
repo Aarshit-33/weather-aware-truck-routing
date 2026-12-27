@@ -12,5 +12,5 @@ services:
         sync: false
       - key: CORS_ALLOWED_ORIGINS # The address of the website, such as https://name.vercel.app
         sync: false
-      - key: DJANGO_PROXY_COUNT
-        value: "1"
+      - key: DJANGO_PROXY_COUNT # Measured, because Render does not document it.
+        value: "3"

@@ -1,8 +1,6 @@
 import { getWeatherForServer } from './browserWeather';
 import type { WeatherProgress } from './types';
-
-/** Longer waits mean the daily weather limit is used up, so asking again won't help. */
-const LONGEST_WAIT_S = 120;
+import { LONGEST_WAIT_S, sleep } from './wait';
 
 /** Whether more weather is on its way. */
 export function isStillLoading({ next_load_in_seconds: wait }: WeatherProgress): boolean {
@@ -37,14 +35,4 @@ export async function loadWithWeather<T extends { weather: WeatherProgress }>(
     if (!isStillLoading(weather)) return false;
     await sleep(wait * 1000, signal);
   }
-}
-
-function sleep(milliseconds: number, signal: AbortSignal): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(resolve, milliseconds);
-    signal.addEventListener('abort', () => {
-      clearTimeout(timer);
-      reject(signal.reason);
-    });
-  });
 }

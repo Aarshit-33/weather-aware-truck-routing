@@ -32,7 +32,13 @@ Browsers then allow this site to use the API, and no other.
 | `DJANGO_ALLOWED_HOSTS` | Addresses of the server. Render's own is added automatically. | localhost |
 
 **Check `DJANGO_PROXY_COUNT` once after deploying.** If it is too low, visitors share their credits.
-If it is too high, visitors can fake their address.
+If it is too high, visitors can fake their address. On Render it is 3, which we measured like this:
+
+1. Set `DAILY_CREDITS` to 1 for a moment.
+2. Open `/api/places/?q=boston`, then `/api/places/?q=denver`. The second one must always be refused,
+   also with a made-up `X-Forwarded-For` header.
+3. Open `/api/places/?q=denver` from another network. It must work.
+4. Remove `DAILY_CREDITS` again.
 
 ## Free plan
 

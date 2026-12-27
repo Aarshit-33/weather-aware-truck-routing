@@ -89,7 +89,7 @@ export function TimePanel(props: Props) {
       {isLoading && (
         <Box role="status" sx={{ mb: 1 }}>
           <Typography variant="body2" color="text.secondary">
-            Loading the heatmap...
+            Loading the heatmap. This can take up to a minute.
           </Typography>
           <LinearProgress aria-hidden />
         </Box>

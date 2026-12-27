@@ -13,6 +13,8 @@ const complete = { loaded_places: 150, next_load_in_seconds: null, wanted: null 
 
 const fetchMock = vi.fn<typeof fetch>();
 let openMeteoStatus = 200;
+/** How often Open-Meteo is busy before it answers, and how long it asks to wait. */
+let busy = { times: 0, seconds: '50000' };
 /** What Django answers to every next trip request. */
 let answers: { next_load_in_seconds: number | null; wanted: WantedWeather | null }[] = [];
 
@@ -22,15 +24,19 @@ function sentTo(path: string) {
 
 beforeEach(() => {
   openMeteoStatus = 200;
+  busy = { times: 0, seconds: '50000' };
   fetchMock.mockReset();
   fetchMock.mockImplementation(async (url) => {
     if (String(url).includes('/api/trips/')) {
       return Response.json({ weather: answers.shift() });
     }
     if (String(url).includes('/api/weather/')) return Response.json({ saved: 150 });
+    if (openMeteoStatus === 429 || busy.times-- > 0) {
+      return new Response('{}', { status: 429, headers: { 'Retry-After': busy.seconds } });
+    }
     const count = new URL(String(url)).searchParams.get('latitude')!.split(',').length;
     const answer = { hourly: { time: [1, 2], rain: [0, 0.1] } };
-    return Response.json(Array(count).fill(answer), { status: openMeteoStatus });
+    return Response.json(Array(count).fill(answer));
   });
   vi.stubGlobal('fetch', fetchMock);
 });
@@ -69,6 +75,20 @@ it('says that the limit is used up when this visitor is refused too', async () =
   expect(await load(updates)).toBe(false);
   expect(updates.at(-1)?.weather.next_load_in_seconds).toBe(HOURS_TO_WAIT);
   expect(sentTo('/api/weather/')).toHaveLength(0);
+});
+
+it('waits when only the limit per minute is reached', async () => {
+  vi.useFakeTimers();
+  answers = [refused, complete];
+  busy = { times: 2, seconds: '40' };
+  const done = load();
+
+  await vi.advanceTimersByTimeAsync(39_000);
+  expect(sentTo('/api/weather/')).toHaveLength(0);
+  await vi.advanceTimersByTimeAsync(2_000);
+  expect(await done).toBe(true);
+  expect(sentTo('/api/weather/')).toHaveLength(1);
+  vi.useRealTimers();
 });
 
 it('does not contact Open-Meteo when Django has the weather', async () => {

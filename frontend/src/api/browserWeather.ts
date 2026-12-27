@@ -1,8 +1,12 @@
 import { uploadWeather } from './client';
 import type { WantedWeather } from './types';
+import { LONGEST_WAIT_S, sleep } from './wait';
 
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
 const PLACES_PER_REQUEST = 100;
+const TOO_MANY_REQUESTS = 429;
+/** Two trips within a minute can reach the limit per minute, so wait for the next one. */
+const MOST_WAITS = 3;
 
 type Hourly = Record<string, (number | null)[]>;
 
@@ -52,7 +56,13 @@ async function fetchForecasts(
     latitude: places.map(([latitude]) => latitude).join(),
     longitude: places.map(([, longitude]) => longitude).join(),
   });
-  const response = await fetch(`${FORECAST_URL}?${query}`, { signal });
+  let response = await fetch(`${FORECAST_URL}?${query}`, { signal });
+  for (let waits = 0; response.status === TOO_MANY_REQUESTS && waits < MOST_WAITS; waits++) {
+    const seconds = Number(response.headers.get('Retry-After') ?? 60);
+    if (!(seconds <= LONGEST_WAIT_S)) break;
+    await sleep(seconds * 1000, signal);
+    response = await fetch(`${FORECAST_URL}?${query}`, { signal });
+  }
   if (!response.ok) throw new Error(`Open-Meteo answered with error ${response.status}`);
 
   const answer: { hourly: Hourly } | { hourly: Hourly }[] = await response.json();
