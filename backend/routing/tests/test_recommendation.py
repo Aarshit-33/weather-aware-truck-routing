@@ -51,7 +51,7 @@ def test_agreed_example():
         (
             option("X", minutes=700, average=0.4),
             option("Y"),
-            "Lower average risk than Y, 1h 40m longer.",
+            "Lower average risk than Y (0.4 instead of 0.5), 1h 40m longer.",
         ),
         (option("X", minutes=588), option("Y"), "About the same weather risk as Y, 12 min shorter."),
         (

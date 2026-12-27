@@ -124,16 +124,18 @@ export function RouteComparison({ trip, selected, onSelect }: Props) {
 
 type Row = [label: string, show: (route: Route) => string];
 
-/** In the order that decides the recommendation: danger first, then average risk. */
+/** The miles add up to the distance. Danger comes first, as in the recommendation. */
 function rowsFor(routes: Route[]): Row[] {
   const miles =
     (level: keyof Route['miles_by_level']) =>
     ({ miles_by_level }: Route) =>
-      miles_by_level[level] > 0 ? formatMiles(miles_by_level[level]) : '0';
+      formatMiles(miles_by_level[level]);
   const rows: Row[] = [
     ['No Travel', miles('no_travel')],
     ['Severe', miles('severe')],
     ['High', miles('high')],
+    ['Moderate', miles('moderate')],
+    ['Low', miles('low')],
     ['Average risk', ({ average_risk }) => average_risk?.toFixed(1) ?? '-'],
     ['Time', ({ drive_seconds }) => formatDuration(drive_seconds)],
     ['Distance', (route) => formatMiles(route.miles)],
@@ -145,7 +147,7 @@ function rowsFor(routes: Route[]): Row[] {
   ];
   // Missing weather is rare, but must not go unnoticed.
   if (routes.some((route) => route.miles_by_level.unknown > 0)) {
-    rows.splice(3, 0, ['Unknown', miles('unknown')]);
+    rows.splice(5, 0, ['Unknown', miles('unknown')]);
   }
   return rows;
 }

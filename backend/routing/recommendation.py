@@ -81,7 +81,8 @@ def _explain(best: RouteOption, runner_up: RouteOption) -> str:
         fewer = loser.high_miles - winner.high_miles
         return f"{fewer} fewer High-risk miles than {runner_up.name}, {time}."
     if winner.average_risk != loser.average_risk:
-        return f"Lower average risk than {runner_up.name}, {time}."
+        averages = f"{winner.average_risk} instead of {loser.average_risk}"
+        return f"Lower average risk than {runner_up.name} ({averages}), {time}."
     return f"About the same weather risk as {runner_up.name}, {time}."
 
 
