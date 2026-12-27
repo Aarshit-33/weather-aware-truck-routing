@@ -19,13 +19,33 @@ const CLOCK = new Intl.DateTimeFormat('en-US', {
   timeZone: 'UTC',
 });
 
+const SHORT_CLOCK = new Intl.DateTimeFormat('en-US', {
+  weekday: 'short',
+  hour: 'numeric',
+  minute: '2-digit',
+  timeZone: 'UTC',
+});
+
+/** Only the day and the time, on two lines for narrow columns. */
+export function formatShortTime({ local }: LocalTime): string {
+  return SHORT_CLOCK.format(new Date(`${local.slice(0, 19)}Z`)).replace(' ', '\n');
+}
+
 /**
  * Show the time on the clock at that place, wherever the user's computer is.
  *
  * The offset is cut off and the rest is read as UTC, so the browser converts nothing.
  */
 export function formatLocalTime({ local, zone }: LocalTime): string {
-  return `${CLOCK.format(new Date(`${local.slice(0, 19)}Z`))} ${zone}`;
+  return `${formatClock(local)} ${zone}`;
+}
+
+export function formatClock(local: string): string {
+  return CLOCK.format(new Date(`${local.slice(0, 19)}Z`));
+}
+
+export function formatPounds(pounds: number): string {
+  return `${pounds.toLocaleString('en-US')} lb`;
 }
 
 /** The same clock some hours later. It keeps its time zone, also if the clocks change. */

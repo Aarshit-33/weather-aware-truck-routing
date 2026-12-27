@@ -1,5 +1,4 @@
 import Alert from '@mui/material/Alert';
-import AlertTitle from '@mui/material/AlertTitle';
 import Box from '@mui/material/Box';
 import LinearProgress from '@mui/material/LinearProgress';
 import Skeleton from '@mui/material/Skeleton';
@@ -17,9 +16,8 @@ export function LoadingRoutes({ mainRoute }: { mainRoute: Road | null }) {
       </Typography>
       <LinearProgress aria-hidden />
       {mainRoute && <MainRouteCard road={mainRoute} />}
-      {(mainRoute ? ['B', 'C'] : ['A', 'B', 'C']).map((name) => (
-        <Skeleton key={name} variant="rounded" height={148} />
-      ))}
+      <Skeleton variant="rounded" height={96} />
+      <Skeleton variant="rounded" height={300} />
     </Box>
   );
 }
@@ -46,12 +44,20 @@ export function TripAdvice({ trip, notice }: { trip: Trip; notice: string | null
         </Box>
       )}
       {!isWaiting && (
-        <Alert severity={recommendation.route ? 'success' : 'error'} variant="outlined">
-          <AlertTitle>
+        <Box
+          role="status"
+          sx={{
+            p: 2.25,
+            borderRadius: 1.5,
+            color: '#fff',
+            bgcolor: recommendation.route ? 'primary.main' : 'error.dark',
+          }}
+        >
+          <Typography component="p" sx={{ fontSize: '1.5rem', fontWeight: 700, lineHeight: 1.2 }}>
             {recommendation.route ? `Take ${recommendation.route}` : 'No route recommended'}
-          </AlertTitle>
-          {recommendation.reason}
-        </Alert>
+          </Typography>
+          <Typography sx={{ mt: 0.5 }}>{recommendation.reason}</Typography>
+        </Box>
       )}
       {[...warnings, ...(notice ? [notice] : [])].map((message) => (
         <Alert key={message} severity="warning" variant="outlined">

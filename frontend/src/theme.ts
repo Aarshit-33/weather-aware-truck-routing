@@ -1,5 +1,8 @@
 import { createTheme } from '@mui/material/styles';
 
+/** The panels need this much room next to each other. Smaller screens stack them. */
+export const WIDE_SCREEN_PX = 1280;
+
 /** Calm, neutral colors, so that the risk colors stand out. */
 export const theme = createTheme({
   palette: {
@@ -9,6 +12,7 @@ export const theme = createTheme({
     divider: '#d5dee1',
   },
   shape: { borderRadius: 8 },
+  breakpoints: { values: { xs: 0, sm: 600, md: WIDE_SCREEN_PX, lg: 1400, xl: 1800 } },
   typography: {
     // Based on the lettering of US highway signs.
     fontFamily: '"Overpass Variable", "Segoe UI", sans-serif',

@@ -1,13 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import type { Checkpoint, LinePoint, RiskLevel, Route } from '../api/types';
-import { formatDuration, formatLocalTime, formatMiles, hoursLater } from './format';
+import {
+  formatDuration,
+  formatLocalTime,
+  formatMiles,
+  formatShortTime,
+  hoursLater,
+} from './format';
 import { boundsOf, pointAtSecond, riskStretches } from './routeLine';
-import { toRequest, validateForm, type TripForm } from './tripForm';
+import { departureLimits, isLoadText, toRequest, validateForm, type TripForm } from './tripForm';
 
 const NOW = new Date('2026-12-28T12:00:00Z');
 const FORM: TripForm = {
-  origin: { name: 'Chicago, IL', lat: 41.88, lon: -87.63 },
-  destination: { name: 'Denver, CO', lat: 39.74, lon: -104.98 },
+  origin: { name: 'Chicago, IL', lat: 41.88, lon: -87.63, zone: 'America/Chicago' },
+  destination: { name: 'Denver, CO', lat: 39.74, lon: -104.98, zone: 'America/Denver' },
   departure: '2026-12-29T08:00',
   load: '42,000',
   interval: 25,
@@ -41,12 +47,26 @@ describe('validateForm', () => {
     expect(validateForm({ ...FORM, load }, NOW)).toEqual({});
   });
 
-  it('only rejects departures that are wrong in every time zone', () => {
+  it('checks the departure on the clock at the origin', () => {
+    // It is 6:00 AM in Chicago.
     const check = (departure: string) => validateForm({ ...FORM, departure }, NOW).departure;
-    expect(check('2026-12-28T01:00')).toMatch(/past/);
-    expect(check('2026-12-28T04:30')).toBeUndefined(); // Still ahead in Los Angeles.
-    expect(check('2027-01-10T09:00')).toBeUndefined();
-    expect(check('2027-01-11T12:00')).toMatch(/13 days/);
+    expect(check('')).toMatch(/date and time/);
+    expect(check('2026-12-28T05:59')).toMatch(/past/);
+    expect(check('2026-12-28T06:00')).toBeUndefined();
+    expect(check('2027-01-10T06:00')).toBeUndefined();
+    expect(check('2027-01-10T06:01')).toMatch(/13 days/);
+  });
+
+  it('allows every time that is right in some time zone before an origin is chosen', () => {
+    expect(departureLimits(null, NOW)).toEqual({
+      min: '2026-12-28T02:00', // Honolulu
+      max: '2027-01-10T08:30', // St. John's
+    });
+  });
+
+  it('keeps letters and signs out of the load field', () => {
+    expect(['', '4', '42,', '42,000'].every(isLoadText)).toBe(true);
+    expect(['4a', '-5', '12.5', '4e3', '+4', '4 2'].some(isLoadText)).toBe(false);
   });
 });
 
@@ -97,6 +117,7 @@ describe('time slider', () => {
     const departure = { utc: '', local: '2026-12-30T12:04:00-08:00', zone: 'PST' };
     expect(formatLocalTime(hoursLater(departure, 0))).toBe('Wed, Dec 30, 12:04 PM PST');
     expect(formatLocalTime(hoursLater(departure, 13))).toBe('Thu, Dec 31, 1:04 AM PST');
+    expect(formatShortTime(departure)).toBe('Wed\n12:04 PM');
   });
 
   it('places the truck by driving time and keeps it at the end after arriving', () => {

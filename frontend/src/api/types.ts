@@ -16,6 +16,8 @@ export interface Place {
   name: string;
   lat: number;
   lon: number;
+  /** Time zone, such as America/Chicago. */
+  zone: string;
 }
 
 export interface TripRequest {
@@ -85,12 +87,14 @@ export interface Trip {
   warnings: string[];
   weather: WeatherProgress;
   recommendation: { route: string | null; reason: string; ranking: string[] };
+  /** Last hour of the time slider: 48, or more for longer trips. */
+  slider_hours: number;
   routes: Route[];
 }
 
 export type HeatLayerName = 'overall' | 'wind' | 'rain' | 'snow';
 
-/** Risk in the area around the routes for hours 0 to 48. */
+/** Risk in the area around the routes for every hour of the slider. */
 export interface Heatmap {
   weather: WeatherProgress;
   lat_step: number;

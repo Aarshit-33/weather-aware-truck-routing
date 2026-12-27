@@ -3,8 +3,9 @@ import math
 import pytest
 
 from routing.geo import distance_miles
-from routing.heatmap import BAND_MILES, MAX_CELLS, build_grid
-from routing.tests.conftest import CHICAGO, local_time
+from routing.heatmap import BAND_MILES, MAX_CELLS, build_grid, slider_hours
+from routing.tests.conftest import CHICAGO, local_time, straight_route
+from routing.trip_planner import Route
 
 NEBRASKA_ROAD = [(41.0, -100 + i * 0.2) for i in range(20)]
 COAST_TO_COAST = [
@@ -90,3 +91,23 @@ def test_heatmap_input_is_checked_too(post, tomtom):
 
     assert response.status_code == 400
     assert tomtom.calls == []
+
+
+@pytest.mark.parametrize(
+    ("trip_hours", "expected"),
+    [((15, 18), 48), ((47, 48), 48), ((75, 84.2), 85), ((90, 130), 96)],
+)
+def test_slider_grows_until_the_slowest_truck_arrives(trip_hours, expected):
+    points = [straight_route(hours, bend=0) for hours in trip_hours]
+    assert slider_hours([Route(each, each, has_ferry=False) for each in points]) == expected
+
+
+def test_long_trip_has_weather_for_the_whole_slider(post, tomtom):
+    tomtom.hours = (75, 80, 95.5)
+    # Late in the evening, when the least of the first day is left.
+    departure = local_time(days=1)[:11] + "23:30"
+
+    assert post(departure=departure).json()["slider_hours"] == 96
+    layer = post("/api/heatmap/", departure=departure).json()["layers"]["overall"]
+    assert len(layer) == 97
+    assert None not in layer[96]

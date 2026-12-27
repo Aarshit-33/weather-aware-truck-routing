@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 
 from routing.checkpoints import SECONDS_PER_HOUR
 from routing.geo import local_timezone
-from routing.heatmap import Heatmap
+from routing.heatmap import Heatmap, slider_hours
 from routing.risk import RiskLevel
 from routing.trip_planner import (
     ArrivalWeather,
@@ -28,6 +28,7 @@ def trip_to_json(trip: TripRequest, plan: TripPlan) -> dict:
             "reason": plan.recommendation.reason,
             "ranking": [route.name for route in plan.recommendation.ranking],
         },
+        "slider_hours": slider_hours([report.route for report in plan.routes]),
         "routes": [_route(report, trip.departure) for report in plan.routes],
     }
 

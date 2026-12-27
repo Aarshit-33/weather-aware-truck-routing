@@ -4,3 +4,8 @@
   height: 36px;
   font-size: 20px;
 }
+
+/* Below the form, which covers the top of the map. */
+.maplibregl-ctrl-top-right {
+  top: 92px;
+}

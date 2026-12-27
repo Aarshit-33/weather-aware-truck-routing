@@ -31,7 +31,9 @@ def test_returns_matching_places(client, tomtom):
     response = client.get("/api/places/", {"q": "Chica"})
 
     assert response.status_code == 200
-    assert response.json() == [{"name": "Chicago, IL", "lat": 41.88, "lon": -87.63}]
+    assert response.json() == [
+        {"name": "Chicago, IL", "lat": 41.88, "lon": -87.63, "zone": "America/Chicago"}
+    ]
 
 
 @pytest.mark.parametrize("params", [{}, {"q": ""}, {"q": "   "}, {"q": "c"}, {"q": "c" * 101}])

@@ -9,8 +9,7 @@ import type { Heatmap, HeatLayerName, LocalTime } from '../api/types';
 import { formatLocalTime, hoursLater } from '../lib/format';
 import { RiskLegend } from './RiskLegend';
 
-const LAST_HOUR = 48;
-const MARKS = [0, 12, 24, 36, 48].map((value) => ({ value, label: `${value}h` }));
+const HOURS_BETWEEN_MARKS = 12;
 const LAYERS: [HeatLayerName, string][] = [
   ['overall', 'Risk'],
   ['wind', 'Wind'],
@@ -20,6 +19,7 @@ const LAYERS: [HeatLayerName, string][] = [
 
 interface Props {
   departure: LocalTime;
+  lastHour: number;
   hour: number;
   onHour: (hour: number) => void;
   layer: HeatLayerName;
@@ -30,8 +30,12 @@ interface Props {
 }
 
 export function TimePanel(props: Props) {
-  const { departure, hour, onHour, layer, onLayer, heatmap, heatmapProblem } = props;
+  const { departure, lastHour, hour, onHour, layer, onLayer, heatmap, heatmapProblem } = props;
   const time = formatLocalTime(hoursLater(departure, hour));
+  const marks = Array.from({ length: Math.floor(lastHour / HOURS_BETWEEN_MARKS) + 1 }, (_, i) => ({
+    value: i * HOURS_BETWEEN_MARKS,
+    label: `${i * HOURS_BETWEEN_MARKS}h`,
+  }));
   const isLoading = !heatmapProblem && !heatmap?.weather.complete;
 
   return (
@@ -41,13 +45,12 @@ export function TimePanel(props: Props) {
       sx={{
         // On phones the map is too small to cover, so this goes below it.
         position: { md: 'absolute' },
-        left: 12,
-        right: 12,
+        left: 16,
+        right: 16,
         bottom: 36,
-        maxWidth: { md: 760 },
         borderRadius: { md: 1 },
         boxShadow: { md: 2 },
-        px: 2,
+        px: 2.5,
         py: 1.5,
       }}
     >
@@ -77,8 +80,8 @@ export function TimePanel(props: Props) {
           value={hour}
           onChange={(_, value) => onHour(value as number)}
           min={0}
-          max={LAST_HOUR}
-          marks={MARKS}
+          max={lastHour}
+          marks={marks}
           aria-label="Hours after departure"
           getAriaValueText={(value) => formatLocalTime(hoursLater(departure, value))}
         />

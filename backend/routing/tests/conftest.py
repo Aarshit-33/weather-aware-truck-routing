@@ -30,13 +30,14 @@ class FakeTomTom:
         self.calls = []
         self.main_calls = []
         self.route_count = 3
+        self.hours = (15, 17, 18)
         self.error = None
 
     def find_routes(self, *args):
         self.calls.append(args)
         if self.error:
             raise self.error
-        found = [straight_route(15, bend=0), straight_route(17, bend=1), straight_route(18, bend=-1)]
+        found = [straight_route(h, bend) for h, bend in zip(self.hours, (0, 1, -1))]
         return [FoundRoute(points, has_ferry=False) for points in found[: self.route_count]]
 
     def find_main_route(self, *args):

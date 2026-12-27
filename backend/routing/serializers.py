@@ -36,6 +36,11 @@ class PlaceSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=200)
     lat = serializers.FloatField(min_value=-90, max_value=90, validators=[_is_a_number])
     lon = serializers.FloatField(min_value=-180, max_value=180, validators=[_is_a_number])
+    # Only sent, never read: it lets the form check the departure while the user types.
+    zone = serializers.SerializerMethodField()
+
+    def get_zone(self, place: Place) -> str:
+        return local_timezone(place.lat, place.lon).key
 
 
 class TripSerializer(serializers.Serializer):

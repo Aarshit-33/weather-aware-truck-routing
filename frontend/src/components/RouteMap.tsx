@@ -11,9 +11,11 @@ import Map, {
   type MapLayerMouseEvent,
   type MapRef,
 } from 'react-map-gl/maplibre';
-import type { Place, Road, Route, Trip, TripRequest } from '../api/types';
-import { RISK_COLORS, RISK_SIGNS } from '../lib/risk';
-import { boundsOf, riskStretches } from '../lib/routeLine';
+import type { CountedLevel, Place, Road, Route, Trip, TripRequest } from '../api/types';
+import { COUNTED_LEVELS, RISK_COLORS, RISK_SIGNS } from '../lib/risk';
+import { boundsOf, pointAtMile, riskStretches } from '../lib/routeLine';
+import { addSignImages } from '../lib/signImages';
+import { WIDE_SCREEN_PX } from '../theme';
 import { CheckpointDetails } from './CheckpointDetails';
 import './RouteMap.css';
 
@@ -82,7 +84,10 @@ export function RouteMap({ request, mainRoute, trip, selected, onSelect, childre
       initialViewState={USA}
       mapStyle={MAP_STYLE}
       // Not "onLoad": that waits for the whole background, which can be slow on the road.
-      onStyleData={() => setIsReady(true)}
+      onStyleData={({ target }) => {
+        addSignImages(target);
+        setIsReady(true);
+      }}
       interactiveLayerIds={isReady && trip ? CLICKABLE_LAYERS : undefined}
       onClick={handleClick}
       onMouseEnter={() => setCursor('pointer')}
@@ -135,38 +140,21 @@ export function RouteMap({ request, mainRoute, trip, selected, onSelect, childre
               }}
             />
           </Source>
-
-          {/* Text needs a font from the internet. In separate sources, it can't hold up the lines. */}
-          <Source id="route-names" type="geojson" data={otherRoutes}>
-            <Layer
-              id="route-names"
-              type="symbol"
-              layout={{
-                'symbol-placement': 'line-center',
-                'text-field': ['get', 'name'],
-                'text-font': ['Noto Sans Bold'],
-                'text-size': 14,
-                'text-rotation-alignment': 'viewport',
-                'text-allow-overlap': true,
-              }}
-              paint={{ 'text-color': '#10242a', 'text-halo-color': '#fff', 'text-halo-width': 3 }}
-            />
-          </Source>
           <Source id="checkpoint-signs" type="geojson" data={checkpoints}>
             <Layer
               id="checkpoint-signs"
               type="symbol"
               filter={['!=', ['get', 'sign'], '']}
               layout={{
-                'text-field': ['get', 'sign'],
-                'text-font': ['Noto Sans Bold'],
-                'text-size': 16,
-                'text-offset': [0, -1],
-                'text-allow-overlap': true,
+                'icon-image': ['get', 'sign'],
+                'icon-offset': [0, -17],
+                'icon-padding': 0,
+                // Where signs would overlap, only the most dangerous one is shown.
+                'symbol-sort-key': ['get', 'signOrder'],
               }}
-              paint={{ 'text-color': '#10242a', 'text-halo-color': '#fff', 'text-halo-width': 2 }}
             />
           </Source>
+          {roads.map((road) => road !== selected && <RouteName key={road.name} road={road} />)}
         </>
       )}
 
@@ -192,6 +180,30 @@ export function RouteMap({ request, mainRoute, trip, selected, onSelect, childre
         </Popup>
       )}
     </Map>
+  );
+}
+
+/** Written next to the middle of the line. */
+function RouteName({ road }: { road: Road }) {
+  const [longitude, latitude] = pointAtMile(road.line, road.miles / 2);
+  return (
+    <Marker
+      longitude={longitude}
+      latitude={latitude}
+      anchor="bottom"
+      offset={[0, -4]}
+      style={{ pointerEvents: 'none' }}
+    >
+      <div
+        style={{
+          color: '#10242a',
+          font: '700 14px/1.4 "Overpass Variable", sans-serif',
+          textShadow: '0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff',
+        }}
+      >
+        {road.name}
+      </div>
+    </Marker>
   );
 }
 
@@ -225,9 +237,13 @@ function toLinePoint(place: Place): [number, number, number, number] {
 
 function fit(map: MapRef | null, [west, south, east, north]: [number, number, number, number]) {
   const isCalm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // On wide screens, the time panel covers the bottom of the map.
-  const isWide = window.matchMedia('(min-width: 900px)').matches;
-  const padding = { top: 60, left: 60, right: 60, bottom: isWide ? 230 : 60 };
+  // On wide screens, the form and the time panel cover parts of the map.
+  const isWide = window.matchMedia(`(min-width: ${WIDE_SCREEN_PX}px)`).matches;
+  const padding = isWide
+    ? { top: 130, left: 60, right: 60, bottom: 230 }
+    : { top: 120, left: 40, right: 40, bottom: 50 };
+  // The map may have just been shown or changed its size.
+  map?.resize();
   map?.fitBounds([west, south, east, north], { padding, duration: isCalm ? 0 : 900 });
 }
 
@@ -262,6 +278,7 @@ function checkpointDots(route: Route | null): FeatureCollection {
         index,
         color: RISK_COLORS[risk],
         sign: RISK_SIGNS[risk] ?? '',
+        signOrder: -COUNTED_LEVELS.indexOf(risk as CountedLevel),
       },
       geometry: { type: 'Point', coordinates: [lon, lat] },
     })),

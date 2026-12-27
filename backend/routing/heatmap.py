@@ -1,7 +1,8 @@
-"""Weather risk in a band around the routes, for every hour from 0 to 48.
+"""Weather risk in a band around the routes, for every hour from 0 to 48 or more.
 
 Checkpoints show the weather where the truck is. The heatmap shows the whole area
 at one moment, which the driver picks with the slider. Hour 0 is the departure.
+For trips over 48 hours, the slider goes on until the last truck arrives.
 """
 
 import math
@@ -9,14 +10,15 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Sequence
 
-from routing.checkpoints import build_checkpoints
+from routing.checkpoints import SECONDS_PER_HOUR, build_checkpoints
 from routing.geo import distance_miles
 from routing.open_meteo import Location
 from routing.risk import RiskAssessment, assess_risk
 from routing.trip_planner import Route, TripRequest
 from routing.weather_loader import LoadedWeather, WeatherLoader
 
-LAST_HOUR = 48
+SHORTEST_SLIDER_HOURS = 48
+LONGEST_SLIDER_HOURS = 96  # The forecasts we load always cover this much.
 BAND_MILES = 50  # To each side of a route.
 MAX_CELLS = 300
 MILES_PER_LAT_DEG = 69.0
@@ -44,7 +46,7 @@ def build_heatmap(trip: TripRequest, routes: Sequence[Route], loader: WeatherLoa
     weather = loader.load(grid.cells, trip.departure)
 
     hours = []
-    for hour in range(LAST_HOUR + 1):
+    for hour in range(slider_hours(routes) + 1):
         moment = trip.departure + timedelta(hours=hour)
         hours.append(
             [
@@ -53,6 +55,13 @@ def build_heatmap(trip: TripRequest, routes: Sequence[Route], loader: WeatherLoa
             ]
         )
     return Heatmap(grid, hours, weather)
+
+
+def slider_hours(routes: Sequence[Route]) -> int:
+    """The last hour of the slider."""
+    slowest = max(route.points[-1].drive_seconds for route in routes)
+    arrival = math.ceil(slowest / SECONDS_PER_HOUR)
+    return min(max(arrival, SHORTEST_SLIDER_HOURS), LONGEST_SLIDER_HOURS)
 
 
 def build_grid(road: Sequence[Location]) -> Grid:

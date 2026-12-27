@@ -12,19 +12,17 @@ export interface TripForm {
   interval: number;
 }
 
-export type FormField = 'origin' | 'destination' | 'departure' | 'load_lb';
+/** From top to bottom, so the first error is the first on the page. */
+export const FORM_FIELDS = ['origin', 'destination', 'departure', 'load_lb'] as const;
+export type FormField = (typeof FORM_FIELDS)[number];
 export type FormErrors = Partial<Record<FormField, string>>;
 
-/**
- * Check the form before sending it. Django checks everything again.
- *
- * Fields are listed from top to bottom, so the first error is the first on the page.
- */
+/** Check the form before sending it. Django checks everything again. */
 export function validateForm(form: TripForm, now: Date): FormErrors {
   const errors: FormErrors = {
     origin: form.origin ? undefined : 'Choose a place from the list.',
     destination: checkDestination(form),
-    departure: checkDeparture(form.departure, now),
+    departure: checkDeparture(form, now),
     load_lb: checkLoad(form.load),
   };
   return Object.fromEntries(Object.entries(errors).filter(([, message]) => message));
@@ -49,21 +47,41 @@ function checkDestination({ origin, destination }: TripForm): string | undefined
 }
 
 /**
- * The time is local to the origin, and the browser doesn't know that time zone.
- * So this only rejects what is wrong in every US and Canadian zone (UTC-10 to UTC-2:30).
- * Django knows the zone and does the exact check.
+ * The first and last departure that can be entered, as time on the clock at the origin.
+ *
+ * Without an origin the time zone is unknown. Then the limits are those of the most
+ * western and most eastern zone, so nothing is rejected that could still be right.
  */
-function checkDeparture(departure: string, now: Date): string | undefined {
-  const asUtc = Date.parse(`${departure}Z`);
-  if (Number.isNaN(asUtc)) return 'Enter a date and time.';
+export function departureLimits(origin: Place | null, now: Date): { min: string; max: string } {
+  const last = new Date(now.getTime() + MAX_DAYS_AHEAD * 24 * 3_600_000);
+  return {
+    min: clockIn(origin?.zone ?? 'Pacific/Honolulu', now),
+    max: clockIn(origin?.zone ?? 'America/St_Johns', last),
+  };
+}
 
-  const hour = 3_600_000;
-  const latest = asUtc + 10 * hour;
-  const earliest = asUtc + 2.5 * hour;
-  if (latest < now.getTime()) return 'Departure cannot be in the past.';
-  if (earliest > now.getTime() + MAX_DAYS_AHEAD * 24 * hour) {
-    return `Departure must be within the next ${MAX_DAYS_AHEAD} days.`;
-  }
+/** The time there, written like the date field does: 2026-12-28T08:00 */
+function clockIn(zone: string, moment: Date): string {
+  // Sweden writes dates in this order: 2026-12-28 08:00
+  const format = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: zone,
+    dateStyle: 'short',
+    timeStyle: 'short',
+  });
+  return format.format(moment).replace(' ', 'T');
+}
+
+function checkDeparture({ origin, departure }: TripForm, now: Date): string | undefined {
+  if (!departure) return 'Enter a date and time.';
+  // Written this way, an earlier time also comes first in the alphabet.
+  const { min, max } = departureLimits(origin, now);
+  if (departure < min) return 'Departure cannot be in the past.';
+  if (departure > max) return `Departure must be within the next ${MAX_DAYS_AHEAD} days.`;
+}
+
+/** Whether the load field may contain this text while the user is typing. */
+export function isLoadText(text: string): boolean {
+  return /^[\d,]*$/.test(text);
 }
 
 function checkLoad(load: string): string | undefined {

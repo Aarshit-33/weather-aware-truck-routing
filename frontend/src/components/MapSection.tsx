@@ -27,7 +27,13 @@ export function MapSection(props: Props) {
     <Box
       component="section"
       aria-label="Map"
-      sx={{ gridArea: 'map', position: 'relative', display: 'flex', flexDirection: 'column' }}
+      sx={{
+        gridArea: 'map',
+        position: 'relative',
+        // On small screens there is only the form until the first search.
+        display: { xs: request ? 'flex' : 'none', md: 'flex' },
+        flexDirection: 'column',
+      }}
     >
       <Box sx={{ height: { xs: '50dvh', md: 'auto' }, flex: { md: 1 }, minHeight: 0 }}>
         <RouteMap
@@ -44,6 +50,7 @@ export function MapSection(props: Props) {
       {trip && (
         <TimePanel
           departure={trip.routes[0].checkpoints[0].eta}
+          lastHour={trip.slider_hours}
           hour={hour}
           onHour={setHour}
           layer={layer}
