@@ -7,5 +7,5 @@
 
 /* Below the form, which covers the top of the map. */
 .maplibregl-ctrl-top-right {
-  top: 92px;
+  top: var(--map-buttons-top);
 }

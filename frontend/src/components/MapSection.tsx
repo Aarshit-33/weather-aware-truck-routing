@@ -30,6 +30,8 @@ export function MapSection(props: Props) {
       sx={{
         gridArea: 'map',
         position: 'relative',
+        // The form is taller before the first search, because it has a title then.
+        '--map-buttons-top': { xs: '92px', md: request ? '92px' : '160px' },
         // On small screens there is only the form until the first search.
         display: { xs: request ? 'flex' : 'none', md: 'flex' },
         flexDirection: 'column',

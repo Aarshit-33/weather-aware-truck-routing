@@ -50,9 +50,16 @@ export default function App() {
       sx={{
         height: { md: '100dvh' },
         display: 'grid',
-        gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) 410px' },
+        // The map has all the room until there is something to show next to it.
+        gridTemplateColumns: {
+          xs: 'minmax(0, 1fr)',
+          md: request ? 'minmax(0, 1fr) 410px' : 'minmax(0, 1fr)',
+        },
         gridTemplateRows: { md: '100dvh' },
-        gridTemplateAreas: { xs: '"form" "map" "results"', md: '"map results"' },
+        gridTemplateAreas: {
+          xs: '"form" "map" "results"',
+          md: request ? '"map results"' : '"map"',
+        },
       }}
     >
       <Paper
@@ -70,10 +77,13 @@ export default function App() {
         {showsSummary && <TripSummary request={request} onEdit={() => setIsEditing(true)} />}
         {/* Hidden instead of removed, so that it keeps what was entered. */}
         <Box sx={{ display: showsSummary ? 'none' : 'block', p: isWide ? 0 : 2.5 }}>
-          {!isWide && (
-            <Typography variant="h1" sx={{ mb: 2.5 }}>
-              Weather-Aware Truck Routing
-            </Typography>
+          {(!isWide || !request) && (
+            <Box sx={{ p: isWide ? '14px 14px 6px' : 0, mb: isWide ? 0 : 2.5 }}>
+              <Typography variant="h1">Weather-Aware Truck Routing</Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                Compare three truck routes by weather risk and travel time.
+              </Typography>
+            </Box>
           )}
           <TripForm
             onSubmit={start}
@@ -94,41 +104,37 @@ export default function App() {
         onSelect={setPicked}
       />
 
-      <Box
-        component="section"
-        aria-label="Routes"
-        sx={{
-          gridArea: 'results',
-          overflowY: { md: 'auto' },
-          p: request || isWide ? 2.5 : 0,
-          display: 'grid',
-          gap: 2,
-          alignContent: 'start',
-          bgcolor: 'background.paper',
-          borderLeft: { md: 1 },
-          borderColor: { md: 'divider' },
-        }}
-      >
-        {isWide && <Typography variant="h1">Weather-Aware Truck Routing</Typography>}
-        {isWide && !request && (
-          <Typography color="text.secondary">
-            Enter a trip above the map to compare three truck routes by weather risk and travel
-            time.
-          </Typography>
-        )}
-        {error && <Alert severity="error">{error.message}</Alert>}
-        {error && mainRoute && <MainRouteCard road={mainRoute} />}
-        {isLoading && <LoadingRoutes mainRoute={mainRoute} />}
-        {trip && (
-          <>
-            <TripAdvice trip={trip} notice={notice} />
-            <RouteComparison trip={trip} selected={selected} onSelect={selectInTable} />
-            <Typography variant="body2" color="text.secondary">
-              Select a route in the table or on the map to see its checkpoints.
-            </Typography>
-          </>
-        )}
-      </Box>
+      {request && (
+        <Box
+          component="section"
+          aria-label="Routes"
+          sx={{
+            gridArea: 'results',
+            overflowY: { md: 'auto' },
+            p: 2.5,
+            display: 'grid',
+            gap: 2,
+            alignContent: 'start',
+            bgcolor: 'background.paper',
+            borderLeft: { md: 1 },
+            borderColor: { md: 'divider' },
+          }}
+        >
+          {isWide && <Typography variant="h1">Weather-Aware Truck Routing</Typography>}
+          {error && <Alert severity="error">{error.message}</Alert>}
+          {error && mainRoute && <MainRouteCard road={mainRoute} />}
+          {isLoading && <LoadingRoutes mainRoute={mainRoute} />}
+          {trip && (
+            <>
+              <TripAdvice trip={trip} notice={notice} />
+              <RouteComparison trip={trip} selected={selected} onSelect={selectInTable} />
+              <Typography variant="body2" color="text.secondary">
+                Select a route in the table or on the map to see its checkpoints.
+              </Typography>
+            </>
+          )}
+        </Box>
+      )}
     </Box>
   );
 }
