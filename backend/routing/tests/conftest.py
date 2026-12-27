@@ -76,6 +76,11 @@ class FakeOpenMeteo:
         return FetchResult(forecasts, None)
 
 
+@pytest.fixture(autouse=True)
+def fresh_credits():
+    caches["limits"].clear()
+
+
 @pytest.fixture
 def tomtom(monkeypatch):
     fake = FakeTomTom()

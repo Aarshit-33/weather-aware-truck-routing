@@ -39,10 +39,14 @@ def open_meteo_client() -> OpenMeteoClient:
 
 def search_places(query: str) -> list[Place]:
     """Find places, remembering past searches: "Chicago" and " chicago " count as one."""
-    query = " ".join(query.lower().split())
+    query = normalize_query(query)
     return cache.get_or_set(
         _cache_key("places", query), lambda: tomtom_client().search_places(query), PLACES_CACHE_S
     )
+
+
+def normalize_query(query: str) -> str:
+    return " ".join(query.lower().split())
 
 
 def preview_trip(trip: TripRequest) -> dict:

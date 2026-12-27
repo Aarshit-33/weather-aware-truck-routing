@@ -10,13 +10,14 @@ from datetime import datetime, timedelta, timezone
 from rest_framework import serializers
 
 from routing.checkpoints import ALLOWED_INTERVALS_MILES
-from routing.geo import distance_miles, local_timezone
+from routing.geo import country_code, distance_miles, local_timezone
 from routing.tomtom import Place
 from routing.trip_planner import TripRequest
 
 # Only catches typing mistakes. It is not a legal limit.
 MAX_LOAD_LB = 80_000
 MIN_TRIP_MILES = 1
+COUNTRIES = ("US", "CA")
 # The forecast covers 16 days, and the trip itself needs some of them.
 MAX_DAYS_AHEAD = 13
 # "Now" in the form is already slightly in the past when it arrives here.
@@ -38,6 +39,11 @@ class PlaceSerializer(serializers.Serializer):
     lon = serializers.FloatField(min_value=-180, max_value=180, validators=[_is_a_number])
     # Only sent, never read: it lets the form check the departure while the user types.
     zone = serializers.SerializerMethodField()
+
+    def validate(self, data: dict) -> dict:
+        if country_code(data["lat"], data["lon"]) not in COUNTRIES:
+            raise serializers.ValidationError("Choose a place in the US or Canada.")
+        return data
 
     def get_zone(self, place: Place) -> str:
         return local_timezone(place.lat, place.lon).key

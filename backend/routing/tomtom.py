@@ -183,6 +183,11 @@ class TomTomClient:
             raise TooSlowError(TOO_SLOW)
         if response.status_code == 400 and path.startswith("/routing"):
             raise NoRouteError("No truck route was found between these places.")
+        if response.status_code in (403, 429):
+            raise RoutingError(
+                "The routing service refused the request. Its free limit may be used up. "
+                "Try again later."
+            )
         if response.status_code != 200:
             raise RoutingError(f"The routing service failed (error {response.status_code}).")
         return response.json()

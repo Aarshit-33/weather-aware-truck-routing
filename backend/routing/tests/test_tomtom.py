@@ -177,6 +177,14 @@ def test_ferries_are_noticed():
     assert not parse_route(tomtom_route()).has_ferry
 
 
+@pytest.mark.parametrize("status", [403, 429])
+def test_a_used_up_tomtom_limit_is_explained(status):
+    tomtom, _ = client(FakeResponse({}, status_code=status))
+
+    with pytest.raises(RoutingError, match="free limit may be used up"):
+        tomtom.search_places("chicago")
+
+
 def test_failed_detours_keep_the_routes_we_have():
     no_road = FakeResponse({}, status_code=400)
     tomtom, session = client(routes_reply(1), *[no_road] * 6)

@@ -2,6 +2,8 @@
 
 import math
 from datetime import tzinfo
+from functools import lru_cache
+from importlib.resources import files
 from typing import Sequence
 from zoneinfo import ZoneInfo
 
@@ -24,6 +26,19 @@ def distance_miles(a: tuple[float, float], b: tuple[float, float]) -> float:
 
 def local_timezone(lat: float, lon: float) -> tzinfo:
     return ZoneInfo(timezone_at(lat=lat, lng=lon) or "UTC")
+
+
+def country_code(lat: float, lon: float) -> str | None:
+    """The country of a place, such as "US", or None at sea."""
+    return _zone_countries().get(timezone_at(lat=lat, lng=lon))
+
+
+@lru_cache
+def _zone_countries() -> dict[str, str]:
+    """Which country every time zone belongs to, from the official time zone list."""
+    lines = files("tzdata").joinpath("zoneinfo/zone.tab").read_text(encoding="utf-8").splitlines()
+    rows = (line.split("\t") for line in lines if line and not line.startswith("#"))
+    return {zone: country for country, _position, zone, *_comment in rows}
 
 
 def simplify_line(points: Sequence[RoutePoint], tolerance_deg: float) -> list[RoutePoint]:

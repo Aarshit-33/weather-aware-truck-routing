@@ -3,6 +3,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 
 from routing import services
+from routing.daily_limit import use_credit
 from routing.serializers import PlaceSearchSerializer, PlaceSerializer, TripSerializer
 from routing.trip_planner import TripRequest
 
@@ -13,7 +14,9 @@ def places(request: Request) -> Response:
     search = PlaceSearchSerializer(data=request.query_params)
     search.is_valid(raise_exception=True)
 
-    found = services.search_places(search.validated_data["q"])
+    query = services.normalize_query(search.validated_data["q"])
+    use_credit(request, "place searches", query, services.PLACES_CACHE_S)
+    found = services.search_places(query)
     return Response(PlaceSerializer(found, many=True).data)
 
 
@@ -38,4 +41,6 @@ def heatmap(request: Request) -> Response:
 def _read_trip(request: Request) -> TripRequest:
     trip = TripSerializer(data=request.data)
     trip.is_valid(raise_exception=True)
-    return trip.to_trip_request()
+    trip_request = trip.to_trip_request()
+    use_credit(request, "trip searches", repr(trip_request), services.ROUTES_CACHE_S)
+    return trip_request

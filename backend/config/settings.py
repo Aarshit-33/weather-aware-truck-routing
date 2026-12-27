@@ -33,12 +33,19 @@ CACHES = {
     "default": {"BACKEND": MEMORY_CACHE, "OPTIONS": {"MAX_ENTRIES": 5000}},
     # Routes: up to 40,000 points each, so only the latest trips are kept.
     "routes": {"BACKEND": MEMORY_CACHE, "LOCATION": "routes", "OPTIONS": {"MAX_ENTRIES": 20}},
+    # Used credits. Separate, so that a full cache of forecasts cannot push them out.
+    "limits": {"BACKEND": MEMORY_CACHE, "LOCATION": "limits", "OPTIONS": {"MAX_ENTRIES": 50_000}},
 }
+# How many trips, and how many places, one visitor can search per day.
+DAILY_CREDITS = int(os.environ.get("DAILY_CREDITS", "200"))
 
 USE_TZ = True
 TIME_ZONE = "UTC"
 
 REST_FRAMEWORK = {
+    # How many proxies stand in front of this server. With a wrong number, visitors could
+    # make up a new address for every request, or would all share one.
+    "NUM_PROXIES": int(os.environ.get("DJANGO_PROXY_COUNT", "0")),
     # The API is public, so Django's login system is not needed.
     "DEFAULT_AUTHENTICATION_CLASSES": [],
     "DEFAULT_PERMISSION_CLASSES": [],
